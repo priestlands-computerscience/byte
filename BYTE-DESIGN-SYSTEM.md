@@ -21,3 +21,8 @@ A quiet monochrome study workspace with clear text, compact controls and translu
 
 - [Glassmorphism.com](https://glassmorphism.com/) redirects to Hype4's generator. Its controls and generated CSS demonstrate adjustable blur, translucent fill, a fine border, layered shadow and inset edge highlights. BYTE uses a more opaque fill to protect text contrast.
 - [UIverse](https://uiverse.io/) presents reusable component examples and categories for cards, forms, glass styles and dark mode. BYTE uses the idea of consistent component states and surface levels, without copying a component layout.
+
+
+## Arcade games
+
+The Games route presents four themed arcade experiences: BYTE City Tycoon, Dungeon of Logic, Galactic Rescue and Neon Racing Manager. Every game includes independent question-subject and year-group selectors for Python, binary and hexadecimal practice. Game state reuses the existing saved game-progress fields so the encrypted save format remains compatible.

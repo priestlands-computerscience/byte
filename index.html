@@ -12,51 +12,77 @@
   <header class="topbar"><a class="wordmark" href="#home" aria-label="BYTE home">BYTE<span>.</span></a><span class="top-label">COMPUTER SCIENCE · QUESTION PRACTICE</span><button id="settingsButton" class="plain-button" type="button" aria-haspopup="dialog">Display settings</button></header>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Main navigation">
-      <p class="nav-caption">PRACTISE</p>
-      <nav id="navigation">
-        <a href="#home" data-route="home">Home</a>
-        <a href="#learn" data-route="learn">Learn</a>
-        <a href="#subjects" data-route="subjects">Subjects</a>
-        <a href="#timed" data-route="timed">Timed quiz</a>
-        <a href="#review" data-route="review">Review</a>
-        <a href="#games" data-route="games">Games</a>
-      </nav>
-      <p class="nav-caption tools-caption">YOUR BYTE</p>
-      <nav>
-        <a href="#progress" data-route="progress">My progress</a>
-        <a href="#saves" data-route="saves">Save / load</a>
-        <a href="#tools/binary" data-route="tools/binary">Number tools</a>
-        <a href="#tools/python" data-route="tools/python">Python playground</a>
-      </nav>
-      <div class="sidebar-note"><span class="status-dot"></span><span>Your progress is saved on this device.</span></div>
+      <div class="nav-section">
+        <p class="nav-caption">PRACTISE</p>
+        <nav id="navigation">
+          <a href="#home" data-route="home"><i class="nav-icon" data-lucide="house" aria-hidden="true"></i><span>Home</span></a>
+          <a href="#practice" data-route="practice"><i class="nav-icon" data-lucide="book-open-check" aria-hidden="true"></i><span>Practice</span></a>
+          <a href="#timed" data-route="timed"><i class="nav-icon" data-lucide="timer" aria-hidden="true"></i><span>Timed quiz</span></a>
+          <a href="#review" data-route="review"><i class="nav-icon" data-lucide="rotate-ccw" aria-hidden="true"></i><span>Review mistakes</span></a>
+          <a href="#games" data-route="games"><i class="nav-icon" data-lucide="gamepad-2" aria-hidden="true"></i><span>Practice games</span></a>
+        </nav>
+      </div>
+      <div class="nav-section nav-tools">
+        <p class="nav-caption">YOUR BYTE</p>
+        <nav>
+          <a href="#progress" data-route="progress"><i class="nav-icon" data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><span>My progress</span></a>
+          <a href="#saves" data-route="saves"><i class="nav-icon" data-lucide="save" aria-hidden="true"></i><span>Save / load</span></a>
+          <a href="#tools/binary" data-route="tools/binary"><i class="nav-icon" data-lucide="binary" aria-hidden="true"></i><span>Number tools</span></a>
+          <a href="#tools/python" data-route="tools/python"><i class="nav-icon" data-lucide="code" aria-hidden="true"></i><span>Python playground</span></a>
+        </nav>
+      </div>
+      <div class="sidebar-note"><span class="status-dot"></span><span><strong>Progress saved</strong><br>Your practice stays on this device.</span></div>
     </aside>
     <main id="main" tabindex="-1"><div id="view" aria-live="polite"></div></main>
   </div>
-  <dialog id="settingsDialog"><form method="dialog">
-    <div class="dialog-head"><h2>Display & access</h2><button class="plain-button" aria-label="Close settings">Close</button></div>
-    <label for="themeSelect">Colour theme</label><select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option><option value="midnight">Midnight</option><option value="amoled">AMOLED black</option><option value="frosted">Frosted glass</option><option value="soft-grey">Soft grey</option><option value="high-contrast">High contrast</option><option value="warm-paper">Warm paper</option><option value="forest">Forest</option><option value="lavender">Lavender</option><option value="custom">Custom</option></select>
-    <label for="fontSize">Text size</label><select id="fontSize"><option value="normal">Standard</option><option value="large">Large</option><option value="largest">Largest</option></select>
-    <label for="fontSelect">Font</label><select id="fontSelect"><option value="sans">Modern sans-serif</option><option value="serif">Serif</option><option value="dyslexia">Dyslexia-friendly (Atkinson Hyperlegible)</option><option value="system">System default</option></select>
-    <label for="layoutSelect">Page spacing</label><select id="layoutSelect"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select>
-    <label for="lineSpacingSelect">Line spacing</label><select id="lineSpacingSelect"><option value="normal">Standard</option><option value="spacious">More space</option></select>
-    <label for="readingWidthSelect">Reading width</label><select id="readingWidthSelect"><option value="normal">Standard</option><option value="wide">Wide</option></select>
-    <label for="animationSelect">Visual effects</label><select id="animationSelect"><option value="normal">Standard</option><option value="subtle">Subtle</option><option value="off">Off</option></select>
-    <label for="attemptLimit">Attempts per question</label><select id="attemptLimit"><option value="0">Unlimited</option><option value="1">1 attempt</option><option value="2">2 attempts</option><option value="3">3 attempts</option><option value="5">5 attempts</option></select>
-    <label class="check-label"><input id="randomizeToggle" type="checkbox"> Shuffle practice questions</label><label class="check-label"><input id="contrastToggle" type="checkbox"> Increase contrast</label><label class="check-label"><input id="transparencyToggle" type="checkbox"> Reduce transparency</label><label class="check-label"><input id="motionToggle" type="checkbox"> Reduce motion</label><label class="check-label"><input id="largeButtonsToggle" type="checkbox"> Larger buttons</label><label class="check-label"><input id="largeQuestionToggle" type="checkbox"> Larger question text</label><label class="check-label"><input id="backgroundEffectsToggle" type="checkbox"> Background effects</label>
-    <fieldset class="custom-theme-controls"><legend>Custom theme preview</legend><div id="themePreview" class="theme-preview" role="status">Preview · BYTE question panel</div>
-      <label for="customAccent">Accent colour</label><input id="customAccent" type="color">
-      <label for="customBackground">Background colour</label><input id="customBackground" type="color">
-      <label for="customCard">Card style</label><select id="customCard"><option value="glass">Frosted glass</option><option value="solid">Solid surface</option><option value="outline">Outline</option></select>
-      <label for="customBorder">Border strength</label><input id="customBorder" type="range" min="0" max="100">
-      <label for="customTransparency">Surface opacity</label><input id="customTransparency" type="range" min="20" max="100">
-      <label for="customBlur">Glass blur</label><input id="customBlur" type="range" min="0" max="24">
-      <label for="customCorner">Corner roundness</label><input id="customCorner" type="range" min="0" max="20">
-      <div class="button-row"><button id="applyCustomTheme" class="button" type="button">Apply custom theme</button><button id="resetAppearance" class="button" type="button">Reset appearance</button></div>
-    </fieldset>
-    <p class="muted">Preferences save on this device. Incorrect answers can be retried; an attempt limit only reveals the answer after the final try.</p><button class="button primary">Done</button>
-  </form></dialog>
-  <script src="learning-data.js"></script>
-  <script src="learning-lessons.js"></script>
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <form method="dialog" class="settings-form">
+      <div class="dialog-head"><div><p class="eyebrow">MAKE BYTE YOURS</p><h2 id="settingsTitle">Display settings</h2></div><button class="plain-button" aria-label="Close settings">Close</button></div>
+      <div class="settings-grid">
+        <section class="settings-group">
+          <h3>Appearance</h3>
+          <label for="themeSelect">Colour theme</label><select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option><option value="midnight">Midnight</option><option value="amoled">AMOLED black</option><option value="frosted">Frosted glass</option><option value="soft-grey">Soft grey</option><option value="high-contrast">High contrast</option><option value="warm-paper">Warm paper</option><option value="forest">Forest</option><option value="lavender">Lavender</option><option value="custom">Custom</option></select>
+          <label for="fontSize">Text size</label><select id="fontSize"><option value="normal">Standard</option><option value="large">Large</option><option value="largest">Largest</option></select>
+          <label for="fontSelect">Font</label><select id="fontSelect"><option value="sans">Modern sans-serif</option><option value="serif">Serif</option><option value="dyslexia">Dyslexia-friendly (Atkinson Hyperlegible)</option><option value="system">System default</option></select>
+          <label for="layoutSelect">Page spacing</label><select id="layoutSelect"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select>
+          <label for="lineSpacingSelect">Line spacing</label><select id="lineSpacingSelect"><option value="normal">Standard</option><option value="spacious">More space</option></select>
+          <label for="readingWidthSelect">Reading width</label><select id="readingWidthSelect"><option value="normal">Standard</option><option value="wide">Wide</option></select>
+        </section>
+        <section class="settings-group">
+          <h3>Practice preferences</h3>
+          <label for="attemptLimit">Attempts per question</label><select id="attemptLimit"><option value="0">Unlimited</option><option value="1">1 attempt</option><option value="2">2 attempts</option><option value="3">3 attempts</option><option value="5">5 attempts</option></select>
+          <label class="check-label"><input id="randomizeToggle" type="checkbox"> Shuffle practice questions</label>
+          <label class="check-label"><input id="largeButtonsToggle" type="checkbox"> Larger buttons</label>
+          <label class="check-label"><input id="largeQuestionToggle" type="checkbox"> Larger question text</label>
+          <label class="check-label"><input id="contrastToggle" type="checkbox"> Increase contrast</label>
+          <label class="check-label"><input id="transparencyToggle" type="checkbox"> Reduce transparency</label>
+          <label class="check-label"><input id="motionToggle" type="checkbox"> Reduce motion</label>
+          <label class="check-label"><input id="backgroundEffectsToggle" type="checkbox"> Background effects</label>
+          <label for="animationSelect">Visual effects</label><select id="animationSelect"><option value="normal">Standard</option><option value="subtle">Subtle</option><option value="off">Off</option></select>
+        </section>
+        <section class="settings-group settings-custom">
+          <h3>Custom colours and surfaces</h3>
+          <p class="muted">Your colours and surface changes apply immediately and switch BYTE to your custom theme.</p>
+          <div class="color-fields">
+            <div><label for="customAccent">Accent colour</label><input id="customAccent" type="color"></div>
+            <div><label for="customBackground">Background colour</label><input id="customBackground" type="color"></div>
+          </div>
+          <label for="customCard">Card style</label><select id="customCard"><option value="glass">Frosted glass</option><option value="solid">Solid surface</option><option value="outline">Outline</option></select>
+          <label for="customBorder">Border strength</label><input id="customBorder" type="range" min="0" max="100">
+          <label for="customTransparency">Surface opacity</label><input id="customTransparency" type="range" min="20" max="100">
+          <label for="customBlur">Glass blur</label><input id="customBlur" type="range" min="0" max="24">
+          <label for="customCorner">Corner roundness</label><input id="customCorner" type="range" min="0" max="20">
+          <div id="themePreview" class="theme-preview" role="status">Preview · BYTE question panel</div>
+          <button id="applyCustomTheme" class="button" type="button">Use custom theme</button>
+          <button id="resetAppearance" class="button" type="button">Reset appearance</button>
+        </section>
+      </div>
+      <p class="muted settings-note">Your preferences save automatically on this device.</p>
+      <button class="button primary settings-done" type="submit">Done</button>
+    </form>
+  </dialog>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="question-bank.js"></script>
   <script src="games.js"></script>
   <script src="app.js"></script>
 </body>

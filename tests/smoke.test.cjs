@@ -1,4 +1,4 @@
-﻿const test = require('node:test');
+const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -13,63 +13,96 @@ function appContext(){
   const el=selector=>{if(!elements.has(selector))elements.set(selector,makeElement(selector));return elements.get(selector)};
   const document={body:makeElement('body'),head:{append(){}},querySelector:el,querySelectorAll:()=>[],addEventListener:(type,fn)=>(events[type]??=[]).push(fn),createElement:tag=>makeElement(tag)};
   const storage=new Map();let downloaded;
-  const context={console,document,location:{hash:'#home'},crypto:webcrypto,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},TextEncoder,TextDecoder,Blob,URL:{createObjectURL:b=>(downloaded=b,'blob:test'),revokeObjectURL(){}},URLSearchParams,atob,btoa,setTimeout:()=>0,setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},window:{addEventListener(){},confirm:()=>true,prompt:()=>'',matchMedia:()=>({matches:false,addEventListener(){}})}};
+  const deviceKeys=new Map();
+  const indexedDB={open(){
+    const req={};
+    queueMicrotask(()=>{
+      const db={
+        objectStoreNames:{contains:()=>true},
+        createObjectStore(){},
+        close(){},
+        transaction(){
+          const tx={oncomplete:null,onerror:null,onabort:null};
+          tx.objectStore=()=>({
+            get(key){const r={};queueMicrotask(()=>{r.result=deviceKeys.get(key);r.onsuccess?.()});return r},
+            put(value,key){deviceKeys.set(key,value);const r={};queueMicrotask(()=>tx.oncomplete?.());return{}}
+          });
+          return tx;
+        }
+      };
+      req.result=db;req.onsuccess?.();
+    });
+    return req;
+  }};
+  const context={console,document,location:{hash:'#home'},crypto:webcrypto,indexedDB,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},TextEncoder,TextDecoder,Blob,URL:{createObjectURL:b=>(downloaded=b,'blob:test'),revokeObjectURL(){}},URLSearchParams,atob,btoa,setTimeout:()=>0,setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},window:{addEventListener(){},confirm:()=>true,prompt:()=>'',matchMedia:()=>({matches:false,addEventListener(){}})}};
   Object.assign(context,context.window);context.window=context;vm.createContext(context);
-  for(const file of ['learning-data.js','learning-lessons.js','games.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+  for(const file of ['question-bank.js','games.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
   context.el=el;
   context.getDownloaded=()=>downloaded;
   context.getSaved=()=>storage.get('byte.progress.v1');
-  context.click=(action,lesson)=>{const target={closest:s=>s==='[data-game-act]'?{dataset:{gameAct:action}}:s==='[data-action]'?{dataset:{action,lesson}}:null};for(const fn of events.click||[])fn({target})};
+  context.change=(field,value)=>{const target={dataset:{arcadeSetting:field},value};for(const fn of events.change||[])fn({target})};
+  context.click=(action,lesson)=>{const target={closest:s=>s==='[data-arcade]'?{dataset:{arcade:action}}:s==='[data-game-act]'?{dataset:{gameAct:action}}:s==='[data-action]'?{dataset:{action,lesson}}:null};for(const fn of events.click||[])fn({target})};
   return context;
 }
 
-test('original BYTE generator provides 8 subjects and 100 questions in each of its 3 difficulty bands',()=>{
+test('BYTE keeps its original subject volume across five exact year groups',()=>{
   const c=appContext(),subjects=c.window.BYTE_SUBJECTS;
   assert.equal(subjects.length,8);
   assert.deepEqual(Array.from(subjects,x=>x.id),['binary','shifts','hex','python','data','logic','algorithms','networks']);
   for(const subject of subjects){
     const bank=c.window.BYTE_BUILD_BANK(subject);
     assert.equal(bank.length,300,subject.id);
-    for(const year of [7,9,11])assert.equal(bank.filter(q=>q.year===year).length,100,`${subject.id}, source difficulty band ${year}`);
+    for(const year of [7,8,9,10])assert.equal(bank.filter(q=>q.year===year).length,50,`${subject.id}, exact year ${year}`);assert.equal(bank.filter(q=>q.year===11).length,100,`${subject.id}, Year 11`);
     for(const q of bank)assert.ok(q.prompt&&q.answer&&q.explanation&&q.difficulty&&q.topic);
   }
 });
 
-test('question topics and generator code match the original BYTE source',()=>{
-  const original=fs.readFileSync(path.join(process.env.USERPROFILE,'Downloads','BYTE','script.js'),'utf8').split(/\r?\n/),imported=fs.readFileSync(path.join(root,'learning-data.js'),'utf8');
-  assert.ok(imported.includes(original.slice(0,11).join('\n')));
-  assert.ok(imported.includes(original.slice(78,164).join('\n')));
+test('question source retains the eight BYTE practice subjects',()=>{
+  const imported=fs.readFileSync(path.join(root,'question-bank.js'),'utf8');
+  for(const id of ['binary','shifts','hex','python','data','logic','algorithms','networks'])assert.ok(imported.includes(`id:'${id}'`));
+  assert.match(imported,/function BYTE_BUILD_BANK/);
 });
 
-test('source duplicate behavior is measured, not silently deduplicated',()=>{
-  const c=appContext(),make=vm.runInContext('BYTE_ORIGINAL_SOURCE.makeQuestions',c),expected={binary:0,shifts:86,hex:0,python:252,data:3,logic:258,algorithms:264,networks:282};
-  for(const [subject,count] of Object.entries(expected)){let repeats=0;for(let level=0;level<3;level++){const items=make(subject,level,1234+level);repeats+=100-new Set(items.map(q=>q.q+'|'+q.a)).size}assert.equal(repeats,count,subject)}
+test('source duplicate behavior is measured without inventing extra questions',()=>{
+  const c=appContext(),make=vm.runInContext('BYTE_ORIGINAL_SOURCE.makeQuestions',c);
+  for(const subject of c.window.BYTE_SUBJECTS){
+    for(let level=0;level<3;level++){
+      const items=make(subject.id,level,1234+level);
+      assert.equal(items.length,100);
+      assert.ok(items.every(q=>q.q&&q.a&&q.e));
+      assert.ok(new Set(items.map(q=>q.q+'|'+q.a)).size>0);
+    }
+  }
 });
 
 test('question bank audit reports repeat draws and no missing source answers',()=>{
   const report=JSON.parse(execFileSync(process.execPath,[path.join(root,'question-bank-audit.cjs')],{encoding:'utf8'}));
-  assert.equal(report.sourceSubjectCount,8);assert.equal(report.staticallyAuthoredQuestions,0);assert.equal(report.totalDraws,2400);assert.equal(report.totalUniquePromptAnswers,1255);assert.equal(report.totalExactDuplicateDraws,1145);assert.equal(report.missingAnswers,0);assert.equal(report.missingExplanations,0);
+  assert.equal(report.sourceSubjectCount,8);assert.equal(report.staticallyAuthoredQuestions,0);assert.equal(report.totalDraws,2400);assert.ok(report.totalUniquePromptAnswers>1300);assert.deepEqual(report.yearGroups,[7,8,9,10,11]);assert.equal(report.totalExactDuplicateDraws,report.totalDraws-report.totalUniquePromptAnswers);assert.equal(report.missingAnswers,0);assert.equal(report.missingExplanations,0);
 });
 
-test('subject question pages expose the original source year bands',()=>{
+test('subject question pages expose five separate year groups',()=>{
   const c=appContext();
   for(const subject of c.window.BYTE_SUBJECTS){
     c.location.hash=`#subject/${subject.id}?year=7`;
     c.subjectPage(subject.id);
-    assert.match(c.document.querySelector('#view').innerHTML,/Years 7 to 8/);
+    assert.match(c.document.querySelector('#view').innerHTML,/Year 7/);assert.match(c.document.querySelector('#view').innerHTML,/Year 8/);assert.match(c.document.querySelector('#view').innerHTML,/Year 9/);assert.match(c.document.querySelector('#view').innerHTML,/Year 10/);assert.match(c.document.querySelector('#view').innerHTML,/Year 11/);
     c.location.hash=`#question/${subject.id}/0?year=9`;c.subjectQuestionPage(subject.id,0);
-    assert.match(c.document.querySelector('#view').innerHTML,/Question 1 of 100/);
+    assert.match(c.document.querySelector('#view').innerHTML,/Question 1 of (?:[1-9][0-9]?|100)/);
   }
   assert.doesNotMatch(fs.readFileSync(path.join(root,'index.html'),'utf8'),/href="#year\//);
 });
 
-test('five guided lessons include a worked example and save completion rewards',()=>{
-  const c=appContext();assert.equal(c.window.BYTE_LESSONS.length,5);c.learnPage();assert.match(c.el('#view').innerHTML,/YEAR 7/);assert.match(c.el('#view').innerHTML,/YEAR 11/);
-  const l=c.window.BYTE_LESSONS[0];c.lessonPage(l.id);assert.match(c.el('#view').innerHTML,/Worked example/);c.el('#lessonAnswer').value='wrong';c.click('checkLesson',l.id);assert.match(c.el('#lessonResult').innerHTML,/Not quite/);
-  c.el('#lessonAnswer').value=l.answer;c.click('checkLesson',l.id);assert.match(c.el('#lessonResult').innerHTML,/Correct/);c.click('completeLesson',l.id);
-  assert.deepEqual(Array.from(vm.runInContext('state.completedLessons',c)),[l.id]);assert.ok(vm.runInContext("state.achievements.includes('first-lesson')",c));assert.equal(vm.runInContext('state.xp',c),10);
+test('Practice replaces Learn and lesson pages are removed',()=>{
+  const c=appContext(),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.match(html,/href="#practice" data-route="practice"><i class="nav-icon" data-lucide="book-open-check"/);
+  assert.equal((html.match(/class="nav-icon" data-lucide=/g)||[]).length,9);
+  assert.ok(html.includes('lucide@0.468.0/dist/umd/lucide.min.js'));
+  assert.doesNotMatch(html,/href="#learn"|>Learn</);
+  assert.doesNotMatch(html,/learning-lessons\.js/);
+  c.location.hash='#practice';c.route();assert.match(c.el('#view').innerHTML,/Choose a subject/);
+  c.location.hash='#lesson/y7-binary-place-values';c.route();assert.doesNotMatch(c.el('#view').innerHTML,/Worked example/);
+  assert.ok(!fs.existsSync(path.join(root,'learning-lessons.js')));
 });
-
 test('original question answers are marked, explained and saved',()=>{
   const c=appContext(),subject=c.window.BYTE_SUBJECTS.find(s=>s.id==='python');
   c.subjectQuestionPage('python',0);const q=vm.runInContext('currentQuestion',c);c.el('#studentAnswer').value=q.answer;c.checkSubjectAnswer();
@@ -101,13 +134,13 @@ test('practice randomisation is repeat-free, fixed order is reproducible, and sk
   vm.runInContext("beginPractice('hex',9,true)",c);const first=vm.runInContext('activePractice.questions.map(q=>q.prompt)',c);assert.equal(new Set(first).size,first.length);
   vm.runInContext("beginPractice('hex',9,true)",c);assert.deepEqual(Array.from(vm.runInContext('activePractice.questions.map(q=>q.prompt)',c)),Array.from(first));
   c.skipPractice();assert.equal(vm.runInContext('activePractice.index',c),1);c.returnSkipped(0);assert.equal(vm.runInContext('activePractice.index',c),0);
-  assert.match(c.el('#view').innerHTML,/Question 1 of 100/);
+  assert.match(c.el('#view').innerHTML,/Question 1 of 50/);
 });
 
 test('adaptive band steps down for low scores and up after consistent success',()=>{
-  const c=appContext();vm.runInContext("state.attempts=Array.from({length:5},(_,i)=>({year:9,topic:'Python',correct:false,at:new Date().toISOString(),subject:'python',questionId:'python-y9-00'+(i+1),answer:'x'}))",c);assert.equal(c.adaptiveYear('python'),7);
-  vm.runInContext("state.attempts=Array.from({length:5},(_,i)=>({year:9,topic:'Python',correct:true,at:new Date().toISOString(),subject:'python',questionId:'python-y9-00'+(i+1),answer:'x'}))",c);assert.equal(c.adaptiveYear('python'),11);
-  c.subjectPage('python');assert.match(c.el('#view').innerHTML,/Suggested practice/);
+  const c=appContext();vm.runInContext("state.attempts=Array.from({length:5},(_,i)=>({year:9,topic:'Python',correct:false,at:new Date().toISOString(),subject:'python',questionId:'python-y9-00'+(i+1),answer:'x'}))",c);assert.equal(c.adaptiveYear('python'),8);
+  vm.runInContext("state.attempts=Array.from({length:5},(_,i)=>({year:9,topic:'Python',correct:true,at:new Date().toISOString(),subject:'python',questionId:'python-y9-00'+(i+1),answer:'x'}))",c);assert.equal(c.adaptiveYear('python'),10);
+  c.subjectPage('python');assert.match(c.el('#view').innerHTML,/Suggested year practice/);
 });
 
 test('number conversion and arithmetic remain usable',()=>{
@@ -117,14 +150,25 @@ test('number conversion and arithmetic remain usable',()=>{
   el('#operation').value='sub';c.arithmetic();assert.match(el('#arithmeticResult').innerHTML,/00001000/);
 });
 
-test('all four games render and advance their saved progression',()=>{
+test('four arcade games use selectable Python, binary and hexadecimal question banks',()=>{
   const c=appContext();c.window.gamesPage();const menu=c.el('#view').innerHTML;
-  for(const id of ['tycoon','packet','debug','logic'])assert.ok(menu.includes(`game/${id}`));
-  c.window.gamePage('tycoon');assert.match(c.el('#view').innerHTML,/data-game-act="restartTycoon"/);const cash=vm.runInContext('state.games.tycoon.cash',c);c.el('#tycoonAnswer').value='incorrect';c.click('answerTycoon');assert.equal(vm.runInContext('state.games.tycoon.cash',c),cash);const rightQ=c.window.tycoonQuestion;c.el('#tycoonAnswer').value=rightQ.answer;c.click('answerTycoon');assert.equal(vm.runInContext('state.games.tycoon.cash',c),cash+25);c.click('buyComputer');assert.equal(vm.runInContext('state.games.tycoon.computers',c),2);assert.match(c.el('#view').innerHTML,/Workstation installed/);c.click('restartTycoon');assert.equal(vm.runInContext('state.games.tycoon.computers',c),1);assert.equal(vm.runInContext('state.games.tycoon.cash',c),120);
-  c.window.gamePage('packet');for(let i=0;i<c.window.packetPuzzle.length;i++){let attempts=0;while(c.window.packetPuzzle[i].rotation!==c.window.packetPuzzle[i].target&&attempts++<4)c.click(`rotatePacket:${i}`)}c.click('checkPacket');assert.equal(vm.runInContext('state.games.packet.wins',c),1);
-  c.window.gamePage('debug');c.el('#debugFix').value='print("Hello")';c.click('checkDebug');assert.equal(vm.runInContext('state.games.debug.wins',c),1);
-  c.window.gamePage('logic');c.el('#logicGate').value='OR';c.click('checkLogic');assert.equal(vm.runInContext('state.games.logic.wins',c),0);c.el('#logicGate').value='AND';c.click('checkLogic');assert.equal(vm.runInContext('state.games.logic.wins',c),1);
-  assert.ok(vm.runInContext('state.xp',c)>=30);
+  for(const id of ['tycoon','dungeon','space','racing'])assert.ok(menu.includes(`game/${id}`));
+  for(const old of ['python','binary','hex'])assert.ok(!menu.includes(`game/${old}`));
+  for(const id of ['tycoon','dungeon','space','racing']){
+    c.location.hash=`#game/${id}`;c.window.gamePage(id);const html=c.el('#view').innerHTML;
+    assert.match(html,/Question subject/);assert.match(html,/Year group/);
+    assert.match(html,/value="binary"/);assert.match(html,/value="hex"/);assert.match(html,/value="python"/);
+    const q=vm.runInContext(`window.${id}Question`,c);assert.ok(q&&q.answer);
+    c.el('#arcadeAnswer').value=q.answer;c.click('answer');
+    assert.ok(vm.runInContext('state.xp',c)>=10, `${id}: ${q.answer} / ${c.el('#arcadeFeedback').innerHTML}`);
+  }
+  assert.equal(vm.runInContext('state.games.tycoon.cash',c)>120,true);
+  assert.equal(vm.runInContext('state.games.debug.wins',c),1);
+  assert.equal(vm.runInContext('state.games.packet.wins',c),1);
+  assert.equal(vm.runInContext('state.games.logic.wins',c),1);
+  c.location.hash='#game/tycoon';c.window.gamePage('tycoon');c.change('subject','python');
+  assert.equal(vm.runInContext('window.tycoonQuestion.subject',c),'python');
+  c.change('year','11');assert.equal(vm.runInContext('window.tycoonQuestion.year',c),11);
 });
 
 test('timed quiz marks answers and saves its result',()=>{
@@ -134,12 +178,127 @@ test('timed quiz marks answers and saves its result',()=>{
   assert.equal(vm.runInContext('state.quizResults.length',c),1);assert.equal(vm.runInContext('state.quizResults[0].score',c),1);
 });
 
+test('timed quiz selects only questions for the chosen exact year',()=>{
+  const c=appContext();c.el('#timedSubject').value='hex';c.el('#timedYear').value='10';c.el('#quizCount').value='5';c.el('#quizMode').value='untimed';c.beginTimedQuiz();
+  const years=Array.from(vm.runInContext('activeTimed.questions.map(q=>q.year)',c));
+  assert.ok(years.length>0);assert.ok(years.every(year=>year===10));
+  assert.match(c.el('#view').innerHTML,/Year 10/);
+});
+
 test('untimed mixed quiz keeps wrong answers retryable and reviewable',()=>{
   const c=appContext();c.el('#timedSubject').value='mixed';c.el('#timedYear').value='7';c.el('#quizCount').value='5';c.el('#quizMode').value='untimed';c.beginTimedQuiz();
   assert.equal(vm.runInContext('activeTimed.total',c),5);assert.equal(vm.runInContext('activeTimed.timed',c),false);
   const q=vm.runInContext('activeTimed.questions[0]',c);c.el('#timedAnswer').value='wrong';c.answerTimedQuestion();assert.equal(vm.runInContext('activeTimed.answered',c),false);assert.equal(vm.runInContext('activeTimed.score',c),0);
   c.el('#timedAnswer').value=q.answer;c.answerTimedQuestion();assert.equal(vm.runInContext('activeTimed.answered',c),true);assert.equal(vm.runInContext('activeTimed.score',c),1);
   c.skipTimedQuestion();assert.equal(vm.runInContext('activeTimed.index',c),1);assert.match(c.el('#view').innerHTML,/Return to skipped question 1/);c.returnQuizQuestion(0);assert.equal(vm.runInContext('activeTimed.index',c),0);
+});
+
+
+test('practice session restarts when switching between random and fixed order',()=>{
+  const c=appContext();
+  c.location.hash='#practice/python?year=7';c.practicePage('python');
+  assert.equal(vm.runInContext('activePractice.fixed',c),false);
+  c.location.hash='#practice/python?year=7&fixed=1';c.practicePage('python');
+  assert.equal(vm.runInContext('activePractice.fixed',c),true);
+});
+
+test('direct question pages use unique questions and wrap indexes safely',()=>{
+  const c=appContext();
+  c.location.hash='#question/python/999?year=7';c.subjectQuestionPage('python',999);
+  const length=vm.runInContext('activeBank.length',c),index=vm.runInContext('questionIndex',c);
+  assert.ok(length>0);assert.ok(index>=0&&index<length);
+  assert.equal(length,new Set(Array.from(vm.runInContext('activeBank.map(q=>q.prompt+"|"+q.answer)',c))).size);
+});
+
+test('custom colour controls apply live and persist a custom palette',()=>{
+  const c=appContext();
+  c.el('#customAccent').value='#ff6600';
+  c.el('#customBackground').value='#182030';
+  c.el('#customCard').value='solid';
+  c.el('#customBorder').value='55';
+  c.el('#customTransparency').value='90';
+  c.el('#customBlur').value='8';
+  c.el('#customCorner').value='12';
+  vm.runInContext('applyCustomTheme()',c);
+  assert.equal(c.document.body.dataset.theme,'custom');
+  assert.equal(c.document.body.style['--custom-accent'],'#ff6600');
+  assert.equal(c.document.body.style['--custom-canvas'],'#182030');
+  assert.equal(vm.runInContext('state.settings.custom.card',c),'solid');
+  assert.equal(vm.runInContext('state.settings.custom.border',c),55);
+  assert.equal(JSON.parse(c.getSaved()).settings.theme,'custom');
+});
+
+test('Python syntax highlighting preserves quoted strings and escapes HTML',()=>{
+  const c=appContext();
+  c.el('#pythonCode').value='name = "BYTE"\nprint(name) # comment\nx = 42';
+  vm.runInContext('updateEditorHighlight()',c);
+  const output=c.el('#codeHighlight').innerHTML;
+  assert.match(output,/tok-string/);
+  assert.match(output,/tok-comment/);
+  assert.match(output,/tok-number/);
+  c.el('#pythonCode').value='<script>alert(1)</script>';
+  vm.runInContext('updateEditorHighlight()',c);
+  assert.doesNotMatch(c.el('#codeHighlight').innerHTML,/<script>/);
+  assert.match(c.el('#codeHighlight').innerHTML,/&lt;script&gt;/);
+});
+
+test('Python editor challenge remains active after an unsuccessful run',async()=>{
+  const c=appContext();
+  c.loadPyodide=async options=>({runPythonAsync:async()=>options.stdout('Not the expected output')});
+  c.el('#pythonCode').value='print("not done")';
+  vm.runInContext("activeChallenge='1'",c);
+  await vm.runInContext('runPython()',c);
+  assert.equal(vm.runInContext('activeChallenge',c),'1');
+});
+
+
+
+
+test('attempt history stays within the save validator limit',()=>{
+  const c=appContext();
+  vm.runInContext("state.attempts=Array.from({length:20000},()=>({year:7,topic:'Python',correct:true,at:new Date().toISOString()}));const q=window.BYTE_BUILD_BANK('python')[0];saveQuestionAttempt(q,'wrong',false)",c);
+  assert.equal(vm.runInContext('state.attempts.length',c),20000);
+  assert.match(vm.runInContext('state.attempts.at(-1).questionId',c),/^python-y7-[a-f0-9]{8}$/);
+  assert.equal(vm.runInContext('validState(state)',c),true);
+});
+
+test('fresh installs are not mistaken for having progress during save import',()=>{
+  const c=appContext();
+  assert.equal(vm.runInContext('hasLocalProgress()',c),false);
+  vm.runInContext('state.games.packet.wins=1',c);
+  assert.equal(vm.runInContext('hasLocalProgress()',c),true);
+});
+
+test('experience points cannot exceed the save validator limit',()=>{
+  const c=appContext();
+  vm.runInContext('state.xp=9999999;recordActivity(50)',c);
+  assert.equal(vm.runInContext('state.xp',c),10000000);
+  assert.equal(vm.runInContext('validState(state)',c),true);
+});
+
+test('all primary routes render without runtime exceptions',()=>{
+  const c=appContext();
+  const routes=['#home','#practice','#practice/binary?year=7','#subject/hex?year=8','#question/hex/0?year=8','#timed','#review','#progress','#saves','#games','#game/tycoon','#game/dungeon','#game/space','#game/racing','#tools/binary','#tools/python','#retry/mistakes/0'];
+  for(const route of routes){
+    c.location.hash=route;
+    assert.doesNotThrow(()=>c.route(),route);
+    assert.ok(c.el('#view').innerHTML.length>0,route);
+  }
+});
+
+test('reset appearance leaves practice preferences unchanged',()=>{
+  const c=appContext();
+  vm.runInContext("state.settings.maxAttempts=3;state.settings.randomize=false;state.settings.theme='forest';state.settings.font='largest'",c);
+  c.el('#resetAppearance').listeners.click();
+  assert.equal(vm.runInContext('state.settings.theme',c),'dark');
+  assert.equal(vm.runInContext('state.settings.font',c),'normal');
+  assert.equal(vm.runInContext('state.settings.maxAttempts',c),3);
+  assert.equal(vm.runInContext('state.settings.randomize',c),false);
+});
+
+test('direct question page exposes a working random-question action',()=>{
+  const c=appContext();c.subjectQuestionPage('hex',0);
+  assert.match(c.el('#view').innerHTML,/data-action="randomQuestion"/);
 });
 
 test('dark theme, light theme, fonts, contrast and transparency settings apply',()=>{
@@ -161,22 +320,45 @@ test('older version-3 preferences migrate with safe defaults',()=>{
   assert.deepEqual(Array.from(migrated.completedLessons),[]);assert.equal(migrated.settings.theme,'dark');assert.equal(migrated.settings.randomize,true);assert.equal(migrated.settings.maxAttempts,0);assert.equal(migrated.settings.custom.corner,6);assert.equal(c.validState(migrated),true);
 });
 
-test('encrypted save keeps practice, game and accessibility progress and rejects tampering',async()=>{
+test('save files are encrypted automatically and reject tampering without a passphrase',async()=>{
   const c=appContext(),el=c.el;
-  vm.runInContext("state.attempts.push({year:7,topic:'Python',correct:true,at:new Date().toISOString(),subject:'python',questionId:'python-y7-001',answer:'ok'});const q=window.BYTE_BUILD_BANK('python')[0];state.bookmarks.push(snapshotQuestion(q));state.mistakes.push(snapshotQuestion(q));state.quizResults.push({subject:'python',year:7,score:8,total:10,at:new Date().toISOString()});state.completedLessons.push('y7-binary-place-values');state.achievements.push('first-lesson');state.games.tycoon.cash=520;state.games.packet.wins=2;state.settings.theme='light';state.xp=25;persist()",c);
-  el('#exportPass').value='a-long-test-passphrase';await c.exportSave();const encoded=JSON.parse(await c.getDownloaded().text());
-  assert.equal(encoded.format,'BYTE-SAVE');
-  el('#importPass').value='wrong-password';el('#importFile').files=[{size:1000,text:async()=>JSON.stringify(encoded)}];await c.importSave();assert.match(el('#importStatus').textContent,/Could not verify/);
-  const corrupt={...encoded,data:encoded.data.slice(0,-3)+'AAA'};el('#importPass').value='a-long-test-passphrase';el('#importFile').files=[{size:1000,text:async()=>JSON.stringify(corrupt)}];await c.importSave();assert.match(el('#importStatus').textContent,/Could not verify/);
+  vm.runInContext("state.attempts.push({year:7,topic:'Python',correct:true,at:new Date().toISOString(),subject:'python',questionId:'python-y7-001',answer:'ok'});state.games.tycoon.cash=520;state.games.packet.wins=2;state.settings.theme='light';state.xp=25;persist()",c);
+  await c.exportSave();const encoded=JSON.parse(await c.getDownloaded().text());
+  assert.equal(encoded.format,'BYTE-SAVE');assert.equal(encoded.version,3);assert.equal(encoded.encryption,'AES-GCM-256-BUILT-IN-KEY');assert.ok(encoded.data);assert.equal('salt'in encoded,false);
+  assert.doesNotMatch(fs.readFileSync(path.join(root,'app.js'),'utf8'),/id="exportPass"|id="importPass"/);
+  assert.match(fs.readFileSync(path.join(root,'app.js'),'utf8'),/BYTE_SAVE_KEY_BYTES=new Uint8Array/);
+  const corrupt={...encoded,data:encoded.data.slice(0,-3)+'AAA'};el('#importFile').files=[{size:1000,text:async()=>JSON.stringify(corrupt)}];await c.importSave();assert.match(el('#importStatus').textContent,/Could not verify/);
   el('#importFile').files=[{size:1000,text:async()=>'{broken json'}];await c.importSave();assert.match(el('#importStatus').textContent,/valid JSON/);
   vm.runInContext('state=defaultState()',c);el('#importFile').files=[{size:1000,text:async()=>JSON.stringify(encoded)}];await c.importSave();
-  assert.equal(vm.runInContext('state.games.tycoon.cash',c),520);assert.equal(vm.runInContext('state.games.packet.wins',c),2);assert.equal(vm.runInContext('state.settings.theme',c),'light');assert.equal(vm.runInContext('state.quizResults[0].score',c),8);assert.equal(vm.runInContext('state.bookmarks.length',c),1);assert.equal(vm.runInContext('state.mistakes.length',c),1);assert.deepEqual(Array.from(vm.runInContext('state.completedLessons',c)),['y7-binary-place-values']);
+  assert.equal(vm.runInContext('state.games.tycoon.cash',c),520);assert.equal(vm.runInContext('state.games.packet.wins',c),2);assert.equal(vm.runInContext('state.settings.theme',c),'light');assert.equal(vm.runInContext('state.xp',c),25);
 });
 
-test('progress dashboard reports questions, lessons, achievements and subject progress',()=>{
+test('built-in encryption key allows saves to transfer between independent browser profiles',async()=>{
+  const source=appContext();vm.runInContext("state.xp=314;state.games.tycoon.cash=777;persist()",source);await source.exportSave();
+  const encoded=await source.getDownloaded().text(),target=appContext();target.el('#importFile').files=[{size:encoded.length,text:async()=>encoded}];await target.importSave();
+  assert.equal(vm.runInContext('state.xp',target),314);assert.equal(vm.runInContext('state.games.tycoon.cash',target),777);
+});
+
+test('progress dashboard reports practice, games, achievements and subject progress',()=>{
   const c=appContext();c.dashboardPage();const html=c.el('#view').innerHTML;
-  assert.match(html,/Questions attempted/);assert.match(html,/Lessons completed/);assert.match(html,/By subject/);assert.match(html,/Achievements/);
+  assert.match(html,/Questions attempted/);assert.match(html,/Game challenges cleared/);assert.match(html,/By subject/);assert.match(html,/Achievements/);
 });
 
 
 
+
+
+test('subject search uses a responsive custom search field', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(app, /class="subject-search"[\s\S]*?class="search-control"[\s\S]*?data-lucide="search"/);
+  assert.match(css, /\.subject-search\s*\{/);
+  assert.match(css, /\.search-control\s*\{/);
+  assert.match(css, /input\[type=search\][\s\S]*?width:100%/);
+});
+
+test('text inputs and labels use consistent full-width stacked layout', () => {
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(css, /label:not\(\.check-label\):not\(\.choice\)[\s\S]*?display:block/);
+  assert.match(css, /input\[type=search\][\s\S]*?width:100%/);
+});

@@ -1,27 +1,31 @@
 # BYTE question-bank status
 
-This report is an honest inventory of the bank currently in the app. Run `node question-bank-audit.cjs` to reproduce the deterministic audit (seed 1234, then 1235 and 1236 for the three source bands).
+This report describes the current question source. Run `node question-bank-audit.cjs` to reproduce the deterministic audit.
 
-## Source bank
+## Current practice bank
 
-The original BYTE project has **8 generator categories**, not the requested 12. It emits 100 draws in each of three combined year bands (Years 7–8, Years 9–10, Year 11). The application removes exact repeated prompt-and-answer draws from practice sessions.
+BYTE currently has **8 practice subjects**:
+- Binary basics and addition
+- Binary shifts
+- Hexadecimal
+- Python
+- Data representation
+- Logic gates
+- Algorithms
+- Networks and security
 
-| Original category | Years 7–8 unique | Years 9–10 unique | Year 11 unique | Unique sampled pairs |
-|---|---:|---:|---:|---:|
-| Binary basics & addition | 100 | 100 | 100 | 300 |
-| Binary shifts | 16 | 98 | 100 | 214 |
-| Hexadecimal | 100 | 100 | 100 | 300 |
-| Python | 10 | 17 | 21 | 48 |
-| Data representation | 99 | 100 | 98 | 297 |
-| Logic gates | 14 | 14 | 14 | 42 |
-| Algorithms | 12 | 12 | 12 | 36 |
-| Networks & security | 6 | 6 | 6 | 18 |
-| **Total** | **357** | **447** | **451** | **1,255** |
+The existing runtime generator remains in use. It produces 300 question draws per subject, with questions now assigned to separate Year 7, 8, 9, 10 and 11 groups. Years 7 and 8 use the introductory band, Years 9 and 10 use the developing band, and Year 11 uses the GCSE practice band. Exact duplicate prompt-and-answer pairs are removed from practice sessions.
 
-The generator produces 2,400 question draws in this audit, including **1,145 exact duplicate draws**. Prompt and answer fields were present for every draw; no explanation was missing. This is a sample of a procedural generator, not 1,255 individually authored questions.
+The bank is procedural rather than a statically authored question set. Numeric examples vary at runtime. The audit reports draws and unique prompt-and-answer pairs separately and does not describe generated variations as individually authored questions.
 
-## Requested 12-subject bank
+## Scope
 
-**Individually authored questions currently present: 0.** The app still has 8 source categories and does not meet the requested minimum of 150 authored questions per subject. Binary addition is grouped with binary basics in the source. Binary subtraction, computational thinking and computer systems do not have separate source banks. Years 8 and 10 are not separately represented by the source.
+BYTE is a **practice website**, not a lesson platform. The Learn navigation and lesson pages have been removed. The main routes are Practice, Timed quiz, Review, Games, progress, saves and number/Python tools.
 
-No count is claimed as meeting the 1,800-question requirement. The original source generator remains intact. This limitation must be resolved by adding and reviewing real curriculum questions, not counting random number variants as authorship.
+Timed quizzes now ask for an exact year group and draw only from that year's question pool. This is a year-level grouping of the current BYTE question source, not a claim that every question has been checked against a named exam-board specification.
+
+The arcade now contains four themed games: BYTE City Tycoon, Dungeon of Logic, Galactic Rescue and Neon Racing Manager. Every game draws questions from the existing Python, binary or hexadecimal bank, and each game has its own subject and Year 7–11 selectors. Game progress is stored in the existing encrypted BYTE save data.
+
+## Audit limitations
+
+The audit checks question availability, duplicates, missing answers and missing explanations. It does not prove that every generated prompt is a unique authored question or that all source material has been externally mapped to a particular exam board. Continue improving question clarity and year-level suitability based on student feedback.
