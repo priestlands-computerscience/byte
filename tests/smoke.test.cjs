@@ -424,11 +424,14 @@ test('wrong answers cannot exhaust attempts or lock practice questions',()=>{
   assert.doesNotMatch(timed,/maxAttempts|exhausted/);
 });
 
-test('arcade games are playable mechanics rather than emoji-only cards',()=>{
-  const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
-  for(const id of ['tycoon','dungeon','space','racing'])assert.match(games,new RegExp(id+':\\{title:'));
-  for(const action of ['serve','collect','computer','attack','heavy','defend','heal','move:','accelerate','lane:'])assert.ok(games.includes(action),action);
-  assert.match(games,/addEventListener\('click'/);
-  assert.match(games,/addEventListener\('keydown'/);
-  assert.doesNotMatch(games,/🏙️|🧙|🚀|🏎️|🪐|🖥️/);
+
+test('arcade is year-selected and question-driven',()=>{
+ const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
+ assert.match(games,/arcadeYear/);
+ assert.match(games,/BYTE_BUILD_BANK/);
+ assert.match(games,/year===year/);
+ assert.match(games,/answer:/);
+ assert.match(games,/Not quite\. Try another answer/);
+ assert.match(games,/The solution is hidden/);
+ assert.doesNotMatch(games,/ArrowUp|ArrowDown|moveSpace|dungeonAction|raceAction/);
 });
