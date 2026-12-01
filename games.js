@@ -47,7 +47,7 @@
   const g=get('space'),p=session.space||(session.space=newSpace());
   const cells=p.grid.map((row,y)=>row.map((v,x)=>{const here=x===p.x&&y===p.y;const label=here?'YOU':v==='rock'?'ASTEROID':v==='energy'?'ENERGY':v==='crew'?'CREW':'·';return `<div class="space-cell ${here?'is-player':''} ${v||''}" aria-label="${label}">${label}</div>`}).join('')).join('');
   frame('space',info.space.title,info.space.desc,`${stats([['Rescues',g.wins],['Sector',g.level],['Fuel',p.fuel],['Energy collected',p.score]])}
-   ${panel('Rescue sector',`<p>Move with the arrow keys or the controls below. Avoid asteroids. Collect energy cells to refuel, then reach the crew.</p><div class="space-grid" role="grid" aria-label="Space sector map">${cells}</div><div class="space-controls"><span></span>${btn('↑','move:0:-1','button')}${btn('Refuel','refuel','button small')} ${btn('←','move:-1:0','button')}${btn('↓','move:0:1','button')}${btn('→','move:1:0','button')}</div><div class="result-box" id="arcadeFeedback" aria-live="polite">${esc(message||p.log)}</div><div class="button-row">${btn('New sector','newSpace','button small')}${btn('Return to arcade','retreat','button small')}</div>`)}
+   ${panel('Rescue sector',`<p>Move with the arrow keys or the controls below. Avoid asteroids. Collect energy cells to refuel, then reach the crew.</p><div class="space-grid" role="grid" aria-label="Space sector map">${cells}</div><div class="space-controls"><span></span><button type="button" class="button" data-arcade="move:0:-1">↑</button><span></span><button type="button" class="button" data-arcade="move:-1:0">←</button><button type="button" class="button" data-arcade="move:0:1">↓</button><button type="button" class="button" data-arcade="move:1:0">→</button></div><div class="result-box" id="arcadeFeedback" aria-live="polite">${esc(message||p.log)}</div><div class="button-row">${btn('New sector','newSpace','button small')}${btn('Return to arcade','retreat','button small')}</div>`)}
   `);
  }
  function newRace(){return {lane:1,turn:0,distance:0,score:0,crashes:0,over:false,obstacles:[],log:'Use left and right to change lanes. Accelerate to cover distance.'}}
@@ -107,7 +107,7 @@
   if(act==='restartRace'){session.racing=newRace();return racingPage('New race started.')}
   if(location.hash.startsWith('#game/tycoon'))return tycoonAction(act);
   if(location.hash.startsWith('#game/dungeon'))return dungeonAction(act);
-  if(location.hash.startsWith('#game/space')){if(act.startsWith('move:')){const [,dx,dy]=act.split(':').map(Number);return moveSpace(dx,dy)}if(act==='refuel'){const p=session.space||(session.space=newSpace());return spacePage('Energy cells are collected by moving onto them.')}} 
+  if(location.hash.startsWith('#game/space')){if(act.startsWith('move:')){const [,dx,dy]=act.split(':').map(Number);return moveSpace(dx,dy)}} 
   if(location.hash.startsWith('#game/racing'))return raceAction(act);
  }
  document.addEventListener('click',e=>{const el=e.target.closest('[data-arcade]');if(el)action(el.dataset.arcade)});
