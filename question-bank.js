@@ -106,21 +106,23 @@ function generate(id,year,r,i){
 }
 function makeQuestions(id,level,seed){
  const year=Math.max(7,Math.min(11,level===0?7:level===1?9:level===2?11:Number(level)||7));
- const r=rngFor(seed===undefined?0xB17E+year:seed),count=100,arr=[];
+ const r=BYTE_RNG_FOR(seed===undefined?0xB17E+year:seed),count=100,arr=[];
  for(let i=0;i<count;i++)arr.push(generate(id,year,r,i));
  return arr;
 }
 return {topics,levels,makeQuestions,generate};
 })();
 const BYTE_SOURCE_SUBJECTS=BYTE_ORIGINAL_SOURCE.topics.map(t=>({id:t.id,name:t.name,desc:t.desc,focus:[[7,8,9,10,11].map(()=>t.name),t.focus]}));
+function BYTE_RNG_FOR(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let x=t;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296}}
+function BYTE_HASH(value){let h=2166136261;for(const c of value)h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0).toString(16).padStart(8,'0')}
 function BYTE_BUILD_BANK(subject,seed){
  const topic=typeof subject==='string'?subject:subject.id,source=BYTE_ORIGINAL_SOURCE.topics.find(t=>t.id===topic);
  if(!source)return [];
  const years=[7,8,9,10,11],result=[];
  for(const year of years){
-  const count=year===11?100:50,r=rngFor(seed===undefined?hash(topic+'|'+year).split('').reduce((n,c)=>Math.imul(n,33)+c.charCodeAt(0),5381)>>>0:(seed+year*2654435761)>>>0);
+  const count=year===11?100:50,r=rngFor(seed===undefined?BYTE_HASH(topic+'|'+year).split('').reduce((n,c)=>Math.imul(n,33)+c.charCodeAt(0),5381)>>>0:(seed+year*2654435761)>>>0);
   for(let i=0;i<count;i++){
-   const q=BYTE_ORIGINAL_SOURCE.generate(topic,year,r,i),id=topic+'-y'+year+'-'+hash(topic+'|'+year+'|'+q.q+'|'+q.a);
+   const q=BYTE_ORIGINAL_SOURCE.generate(topic,year,r,i),id=topic+'-y'+year+'-'+BYTE_HASH(topic+'|'+year+'|'+q.q+'|'+q.a);
    const label=['Introductory','Foundation','Developing','GCSE','GCSE exam practice'][year-7];
    result.push({id,subject:topic,year,topic:source.name,difficulty:label+' · Year '+year,type:'short',prompt:q.q,answer:q.a,explanation:q.e});
   }
