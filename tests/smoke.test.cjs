@@ -399,3 +399,27 @@ test('Python runner captures stdout, accepts input and preserves challenge state
   assert.match(app,/setTimeout\(\(\)=>finish\(Error\('Python took too long to load/);
   assert.match(app,/script\.addEventListener\('error'/);
 });
+
+test('incorrect practice, subject, timed and review answers never reveal solutions',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const practice=app.slice(app.indexOf('function checkPracticeAnswer()'),app.indexOf('function showPracticeHint()'));
+  const subject=app.slice(app.indexOf('function checkSubjectAnswer()'),app.indexOf('function timedPage()'));
+  const retry=app.slice(app.indexOf('function submitRetryAnswer()'),app.indexOf('function checkSubjectAnswer()'));
+  const timed=app.slice(app.indexOf('function answerTimedQuestion()'),app.indexOf('function nextTimedQuestion()'));
+  for(const handler of [practice,subject,retry,timed]){
+    assert.doesNotMatch(handler,/q\\.answer|r\\.q\\.answer|Correct answer:|Answer:/i);
+    assert.match(handler,/Not quite/);
+  }
+  assert.match(practice,/Try again/);
+  assert.match(retry,/Try again/);
+  assert.match(timed,/Try again/);
+});
+test('wrong answers cannot exhaust attempts or lock practice questions',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const practice=app.slice(app.indexOf('function renderPractice('),app.indexOf('function checkPracticeAnswer()'));
+  const check=app.slice(app.indexOf('function checkPracticeAnswer()'),app.indexOf('function showPracticeHint()'));
+  const timed=app.slice(app.indexOf('function answerTimedQuestion()'),app.indexOf('function nextTimedQuestion()'));
+  assert.doesNotMatch(practice,/state\\.settings\\.maxAttempts|locked\\?btn/);
+  assert.doesNotMatch(check,/maxAttempts|exhausted/);
+  assert.doesNotMatch(timed,/maxAttempts|exhausted/);
+});
