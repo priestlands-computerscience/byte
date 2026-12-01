@@ -335,3 +335,15 @@ body[data-font-family="jetbrains"]{font-family:'JetBrains Mono',monospace}
 body[data-font-family="fira-code"]{font-family:'Fira Code',monospace}
 body[data-font-family="source-code"]{font-family:'Source Code Pro',monospace}
 body[data-font-family="system"]{font-family:system-ui,sans-serif}
+
+/* Subject search: a single clean field, with no nested input border. */
+.subject-search{width:min(100%,520px);max-width:100%;margin:22px 0 18px;gap:8px}
+.subject-search>label{display:block;margin:0 0 1px}
+.search-control{position:relative;display:flex;align-items:center;gap:0;width:100%;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:7px;background:var(--paper);box-shadow:inset 0 1px 2px rgba(0,0,0,.035)}
+.search-control:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.search-control svg,.search-control [data-lucide]{position:static;flex:0 0 18px;width:18px;height:18px;margin-right:12px;transform:none;color:var(--muted)}
+.search-control input[type=search],.search-control #subjectSearch{display:block;flex:1 1 0;width:100%;min-width:0;max-width:none;height:46px;min-height:46px;margin:0;padding:0;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink);font:inherit;font-size:14px;line-height:1.4;appearance:none;-webkit-appearance:none}
+.search-control input[type=search]:focus,.search-control #subjectSearch:focus{outline:0!important;border:0!important;box-shadow:none!important}
+.search-control input[type=search]::placeholder{color:var(--muted);opacity:.82}
+body.dark-mode .search-control{background:rgba(20,24,21,.86);border-color:var(--line)}
+body.dark-mode .search-control input[type=search]{background:transparent!important;border:0!important}
