@@ -244,7 +244,7 @@ test('Python syntax highlighting preserves quoted strings and escapes HTML',()=>
 
 test('Python editor challenge remains active after an unsuccessful run',async()=>{
   const c=appContext();
-  c.loadPyodide=async options=>({runPythonAsync:async()=>options.stdout('Not the expected output')});
+  c.loadPyodide=async()=>{let stdout=()=>{};return{setStdout:options=>{stdout=options.batched},setStderr(){},setStdin(){},runPythonAsync:async()=>stdout('Not the expected output')}};
   c.el('#pythonCode').value='print("not done")';
   vm.runInContext("activeChallenge='1'",c);
   await vm.runInContext('runPython()',c);
@@ -382,4 +382,21 @@ test('all thirteen subject generators execute for every year without missing exp
       assert.ok(questions.every(q=>q.prompt&&q.answer!==undefined&&q.explanation),subject.id+' Year '+year);
     }
   }
+});
+
+test('font selector offers the original default and multiple font families',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
+  assert.match(html,/<option value="sans">DM Sans \(original\)<\/option>/);
+  for(const family of ['jetbrains','inter','roboto','open-sans','lato','montserrat','poppins','nunito','source-sans','ibm-plex','ubuntu','atkinson','comic-neue','merriweather','roboto-slab','fira-code','source-code'])assert.ok(html.includes('value="'+family+'"'),family);
+  assert.match(css,/body\[data-font-family="sans"\]\{font-family:'DM Sans'/);
+  assert.doesNotMatch(css,/body,body \*\:not\(svg\):not\(svg \*\)\{font-family:'JetBrains Mono'/);
+});
+test('Python runner captures stdout, accepts input and preserves challenge state on failure',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  assert.match(app,/runtime\.setStdout\(\{batched:line=>outputLines\.push\(String\(line\)\)\}\)/);
+  assert.match(app,/runtime\.setStdin\(\{stdin:/);
+  assert.match(app,/outputLines\.join\('\\n'\)/);
+  assert.match(app,/setTimeout\(\(\)=>finish\(Error\('Python took too long to load/);
+  assert.match(app,/script\.addEventListener\('error'/);
 });
