@@ -81,7 +81,7 @@ test('source duplicate behavior is measured without inventing extra questions',(
 
 test('question bank audit reports repeat draws and no missing source answers',()=>{
   const report=JSON.parse(execFileSync(process.execPath,[path.join(root,'question-bank-audit.cjs')],{encoding:'utf8'}));
-  assert.equal(report.sourceSubjectCount,8);assert.equal(report.staticallyAuthoredQuestions,0);assert.equal(report.totalDraws,2400);assert.ok(report.totalUniquePromptAnswers>1300);assert.deepEqual(report.yearGroups,[7,8,9,10,11]);assert.equal(report.totalExactDuplicateDraws,report.totalDraws-report.totalUniquePromptAnswers);assert.equal(report.missingAnswers,0);assert.equal(report.missingExplanations,0);
+  assert.equal(report.sourceSubjectCount,13);assert.equal(report.staticallyAuthoredQuestions,0);assert.equal(report.totalDraws,6500);assert.ok(report.totalUniquePromptAnswers>1300);assert.deepEqual(report.yearGroups,[7,8,9,10,11]);assert.equal(report.totalExactDuplicateDraws,report.totalDraws-report.totalUniquePromptAnswers);assert.equal(report.missingAnswers,0);assert.equal(report.missingExplanations,0);
 });
 
 test('subject question pages expose five separate year groups',()=>{
