@@ -1,33 +1,47 @@
-# BYTE curriculum progression (Years 7–11)
+# BYTE curriculum map
 
-BYTE uses a five-year progression for practice questions. This is an intended teaching sequence for the site, not a claim that the Department for Education prescribes an exact topic list for each school year.
+BYTE's Years 7–9 sequence is a suggested progression, not a statutory topic list for each individual school year.
 
-## Curriculum basis
+## Years 7–9: Key Stage 3
 
-The Department for Education's Key Stage 3 computing programme sets end-of-key-stage expectations. It includes computational abstractions, searching and sorting, programming in multiple languages, data structures, Boolean logic, binary, computer systems, and digital representation of text, sound and images.
+- **Year 7:** four-bit binary (0–15), simple Python, sequencing, hardware/software, safe online behaviour and basic data organisation.
+- **Year 8:** eight-bit binary, introductory hexadecimal, selection and iteration in Python, data representation, logic gates, networks and storage.
+- **Year 9:** binary operations, hexadecimal conversions, lists and functions, search algorithms, CPU basics, cyber security and relational data.
 
-At Key Stage 4, pupils should study computer science in greater depth. GCSE specifications build on Key Stage 3 and include algorithms, programming, data representation, systems, networks and security.
+## Years 10–11: AQA GCSE Computer Science (8525)
 
-BYTE therefore introduces concepts gradually in Years 7–9 and moves towards GCSE-style application in Years 10–11. Schools sequence these topics differently, so teachers should adapt the year labels to their own scheme of work.
+Priestlands uses AQA and Python. The GCSE pathway must therefore follow AQA rather than OCR.
 
-## Year-by-year progression
+### Paper 1: Computational thinking and programming skills
+- Computational thinking, abstraction, decomposition and algorithm design.
+- Searching and sorting algorithms, trace tables and standard algorithms.
+- Programming constructs, data types, variables, operators, iteration and selection.
+- Subroutines, parameters, return values, arrays/lists, string handling and file handling.
+- Robust programs, validation, authentication, testing and debugging.
+- Python code reading, writing, tracing and refinement.
 
-| Year | Intended level | Examples of BYTE content |
-|---|---|---|
-| 7 | Gentle introduction | Four-bit binary and values 0–15; simple arithmetic; introductory Python; bits and bytes; basic AND, OR and NOT; sequencing and debugging; LANs and safe passwords |
-| 8 | Foundation | Eight-bit binary; basic shifts; hexadecimal symbols and why base 16 is useful; variables, selection and loops; simple image and text representation; truth tables; flowcharts and network devices |
-| 9 | Secure Key Stage 3 | Binary conversion and addition; eight-bit shifts; binary/denary/hexadecimal conversion; lists and functions; image and sound calculations; XOR and combined logic; searching, decomposition and DNS/IP concepts |
-| 10 | GCSE foundations | Signed binary and two's complement; hexadecimal in data contexts; functions, data structures, validation and testing; file-size calculations and compression; Boolean expressions; search/sort algorithms; packet switching, encryption and firewalls |
-| 11 | GCSE exam practice | Multi-step number representation; applied binary and hexadecimal; trace tables and robust programming; representation and compression calculations; Boolean circuit evaluation; algorithm comparisons; network and security scenarios |
+### Paper 2: Computing concepts
+- Data representation: binary, hexadecimal, text, images, sound, compression and file-size calculations.
+- Computer systems: CPU, registers, memory, storage, input/output, operating systems and utility software.
+- Networks: network types, topologies, hardware, protocols, packet switching and layers.
+- Cyber security: threats, vulnerabilities and protective measures.
+- Databases and SQL: relational structure, keys, data types and queries.
+- Impacts of digital technology: ethical, legal, cultural, environmental and privacy considerations.
 
-## Important Year 7 constraint
+## Progression
 
-Year 7 binary questions are limited to four-bit values and small numbers. They do not ask pupils to convert or add eight-bit binary numbers. Eight-bit binary is introduced in Year 8 and used more extensively from Year 9.
+| Year | Intended emphasis |
+|---|---|
+| 7 | Gentle introduction; four-bit binary only, basic Python and everyday computer concepts |
+| 8 | Eight-bit foundations, simple logic, control flow and data representation |
+| 9 | Secure KS3 knowledge and preparation for GCSE terminology and problem solving |
+| 10 | AQA GCSE content with scaffolded Python and theory questions |
+| 11 | Full-specification revision, mixed-topic application and exam-style problem solving |
 
-## Sources
+AQA defines GCSE subject content, but Priestlands' exact teaching order and the topics covered by a particular class can vary. Year labels are a revision progression, not a guarantee of the school's current lesson sequence. Teacher review is still needed before BYTE is described as a complete school-approved resource.
 
-- Department for Education, [National curriculum in England: computing programmes of study](https://www.gov.uk/government/publications/national-curriculum-in-england-computing-programmes-of-study/national-curriculum-in-england-computing-programmes-of-study)
-- Department for Education, [GCSE subject content for computer science](https://www.gov.uk/government/publications/gcse-computer-science/gcse-subject-content-for-computer-science)
-- OCR, [GCSE Computer Science J277 specification at a glance](https://www.ocr.org.uk/qualifications/gcse/computer-science-j277-from-2020/specification-at-a-glance/)
-
-The question bank is generated procedurally. A question's year label describes BYTE's intended progression, not a guarantee that it appears in every school's taught sequence or every exam board's specification.
+## References
+- [AQA GCSE Computer Science (8525) specification](https://www.aqa.org.uk/subjects/computer-science/gcse/computer-science-8525/specification)
+- [AQA subject content](https://www.aqa.org.uk/subjects/computer-science/gcse/computer-science-8525/specification/subject-content)
+- [Department for Education: GCSE computer science subject content](https://www.gov.uk/government/publications/gcse-computer-science/gcse-subject-content-for-computer-science)
+- [Department for Education: Key Stage 3 computing programme of study](https://www.gov.uk/government/publications/national-curriculum-in-england-computing-programmes-of-study/national-curriculum-in-england-computing-programmes-of-study)
