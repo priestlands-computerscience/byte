@@ -314,5 +314,5 @@ body.dark-mode .search-control input[type=search]::placeholder{color:#aab2ac}
 /* Site-wide default typeface */
 :root{font-family:'JetBrains Mono',monospace}
 body,body *:not(svg):not(svg *){font-family:'JetBrains Mono',monospace!important}
-.brand-lockup .school-logo{width:52px;height:52px;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:none;object-fit:contain}
+.brand-lockup .school-logo{width:52px;height:52px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;object-position:center}
 .brand-copy small{font-family:'JetBrains Mono',monospace!important;letter-spacing:.035em}
