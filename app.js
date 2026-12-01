@@ -15,7 +15,7 @@ function validState(s) {
     const keys = Object.keys(attempt).sort().join(',');
     const legacy = keys === 'at,correct,topic,year';
     const subject = window.BYTE_SUBJECTS.find(item => item.id === attempt.subject);
-    const originalQuestion = keys === 'answer,at,correct,questionId,subject,topic,year' && typeof attempt.answer === 'string' && attempt.answer.length <= 300 && subject && subject.focus[0][attempt.year - 7] === attempt.topic && validQuestionId(attempt.questionId,attempt.subject,attempt.year);
+    const originalQuestion = keys === 'answer,at,correct,questionId,subject,topic,year' && typeof attempt.answer === 'string' && attempt.answer.length <= 300 && subject && subject.name === attempt.topic && validQuestionId(attempt.questionId,attempt.subject,attempt.year);
     const priorSubject = ['binary','addition','subtraction','shifts','hexadecimal','python','logic','algorithms','computational','representation','systems','networks'].includes(attempt.subject);
     const priorQuestion = keys === 'answer,at,correct,questionId,subject,topic,year' && typeof attempt.answer === 'string' && attempt.answer.length <= 300 && priorSubject && validQuestionId(attempt.questionId,attempt.subject,attempt.year);
     const question = originalQuestion || priorQuestion;
