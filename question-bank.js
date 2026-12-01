@@ -29,7 +29,7 @@ function generate(id,year,r,i){
   const width=8,x=year===8?(i*13+9)%256:year===9?(i*29+17)%256:(i*47+31)%256,y=(i*11+5)%Math.max(2,Math.min(128,year*7));
   if(year===8)return i%2?item('Convert the eight-bit number '+binary(x,8)+' to denary.',x,'Use the place values 128, 64, 32, 16, 8, 4, 2 and 1.'):item('Write '+x+' in denary as an eight-bit binary number.',binary(x,8),'An eight-bit number has eight binary digits.');
   if(year===9)return i%3===0?item('Add '+binary(x,8)+' and '+binary(y,8)+' as eight-bit binary numbers.',binary(x+y,9), 'Convert each value, add them, then convert the total. The ninth digit shows a carry beyond eight bits.'):i%3===1?item('Convert '+binary(x,8)+' from binary to denary.',x,'Add the place values for every 1 bit.'):item('What is the eight-bit binary representation of denary '+x+'?',binary(x,8),'Use the eight place values from 128 down to 1.');
-  if(year===10)return i%3===0?item('Convert denary '+x+' to hexadecimal.',hex(x), 'Divide into groups of four bits, or divide by 16.'):i%3===1?item('What is '+binary(x,8)+' in denary?',x,'Add the place values represented by 1 bits.'):item('Represent denary '+(i%2?-(x%128):x%128)+' as an eight-bit two’s complement number.',binary(i%2?256-(x%128):x%128,8),'For a negative value, invert the positive bits and add 1.');
+  if(year===10)return i%3===0?item('Convert denary '+x+' to hexadecimal.',hex(x), 'Divide into groups of four bits, or divide by 16.'):i%3===1?item('What is '+binary(x,8)+' in denary?',x,'Add the place values represented by 1 bits.'):item('Represent denary '+(i%2?-(1+(x%127)):x%128)+' as an eight-bit two’s complement number.',binary(i%2?256-(1+(x%127)):x%128,8),'For a negative value, invert the positive bits and add 1.');
   return i%4===0?item('An eight-bit unsigned value is '+binary(x,8)+'. What is its denary value?',x,'Add the active binary place values.'):i%4===1?item('Convert hexadecimal '+hex(x)+' to eight-bit binary.',binary(x,8),'Each hexadecimal digit corresponds to four binary bits.'):i%4===2?item('Calculate '+binary(x,8)+' + '+binary(y,8)+' and give the nine-bit result.',binary(x+y,9),'Add the denary values and convert the result to nine bits.'):item('What is the result of shifting '+binary(x,8)+' left by one place, keeping eight bits?',binary((x*2)&255,8),'A left shift by one place doubles the value; any bit shifted beyond the width is lost.');
  }
  if(id==='shifts'){
@@ -92,7 +92,7 @@ function makeQuestions(id,level,seed){
 }
 return {topics,levels,makeQuestions,generate};
 })();
-const BYTE_SOURCE_SUBJECTS=BYTE_ORIGINAL_SOURCE.topics.map(t=>({id:t.id,name:t.name,desc:t.desc,focus:[t.focus,t.focus]}));
+const BYTE_SOURCE_SUBJECTS=BYTE_ORIGINAL_SOURCE.topics.map(t=>({id:t.id,name:t.name,desc:t.desc,focus:[[7,8,9,10,11].map(()=>t.name),t.focus]}));
 function BYTE_BUILD_BANK(subject,seed){
  const topic=typeof subject==='string'?subject:subject.id,source=BYTE_ORIGINAL_SOURCE.topics.find(t=>t.id===topic);
  if(!source)return [];
