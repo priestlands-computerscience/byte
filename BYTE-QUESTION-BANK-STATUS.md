@@ -1,27 +1,22 @@
 # BYTE question-bank status
 
-This report describes the current question source. Run `node question-bank-audit.cjs` to reproduce the deterministic audit.
+The practice site now has thirteen subject areas and generates questions separately for Years 7–11. Year 7 binary is restricted to four-bit values (0–15). Eight-bit binary is introduced in Year 8.
 
-## Current practice bank
+## Subject coverage
 
-BYTE has eight practice subjects: binary basics and addition, binary shifts, hexadecimal, Python, data representation, logic gates, algorithms, and networks and security.
+- Binary, binary shifts, hexadecimal, Python, data representation, logic gates, algorithms and networks.
+- Computer systems, data storage, cyber security, databases/SQL and impacts of technology.
 
-The question generator now creates separate question pools for each exact year from 7 to 11. Each subject contains 50 draws for Years 7–10 and 100 draws for Year 11. The year pools use different content and difficulty, rather than splitting one shared beginner/intermediate/advanced pool across multiple years. Exact duplicate prompt-and-answer pairs are removed from practice sessions.
+Years 10–11 are being aligned to AQA GCSE Computer Science (8525), with Python as the programming language. Years 7–9 use a suggested Key Stage 3 progression.
 
-Year 7 is deliberately introductory. Binary practice uses four-bit values from 0 to 15 and does not require eight-bit conversion or addition. Eight-bit binary is introduced in Year 8, with more involved conversion and operations in Year 9 and GCSE-style number representation in Years 10–11.
+## Important quality limitation
 
-The curriculum sequence is documented in [BYTE-CURRICULUM-MAP.md](BYTE-CURRICULUM-MAP.md). The Department for Education specifies Key Stage 3 and Key Stage 4 expectations, not an exact statutory topic list for every individual year. BYTE's year-by-year breakdown is an intended progression and should be adapted to the school's own scheme of work.
+The question bank is still procedurally generated. A 50- or 100-question draw count is not the same as 50 or 100 distinct questions. Some current topics still have a small number of unique prompt-and-answer combinations, particularly fixed-definition topics such as networks, logic and the newly added theory categories. These pools need more individually varied, teacher-reviewed questions before BYTE should be described as a complete or fully adequate revision resource.
 
-## Fixes in this update
+The generator has been executed across all thirteen subjects and all five year groups during this update. That exposed and fixed two runtime errors: helper functions used by the exported builder were out of scope, and two Year 8 question templates referenced an undefined variable. The updated automated smoke tests cover all thirteen subject IDs, each year group, and the Year 7 four-bit restriction. The full Node test suite still needs to be run in a local checkout or CI environment.
 
-- Replaced the shared year-band question generation with year-specific question generation across all eight subjects.
-- Added a five-year subject progression covering binary, shifts, hexadecimal, Python, data representation, logic, algorithms, and networks/security.
-- Updated question metadata to describe the actual curriculum focus for each year.
-- Fixed save validation so attempts are checked against the subject name rather than assuming the first curriculum-focus array contains subject names.
-- Corrected the Year 10 negative two's-complement example so it never generates negative zero.
+## Curriculum references
 
-## Scope and limitations
-
-BYTE is a practice website, not a lesson platform. Timed quizzes already select questions from the chosen exact year group. The arcade games continue to use the shared subject question source and their existing year selectors.
-
-The bank is procedural rather than a statically authored set of 2,400 distinct questions. Its draw counts are not a claim that every draw is a unique authored question. The audit checks availability, duplicate prompt-and-answer pairs, missing answers and missing explanations. It does not replace teacher review or guarantee alignment to a particular exam board. BYTE currently uses broad GCSE foundations and exam-style practice; it is not presented as a complete OCR, AQA or other exam-board question bank.
+- [AQA GCSE Computer Science (8525)](https://www.aqa.org.uk/subjects/computer-science/gcse/computer-science-8525/specification)
+- [AQA subject content](https://www.aqa.org.uk/subjects/computer-science/gcse/computer-science-8525/specification/subject-content)
+- [DfE Key Stage 3 computing programme of study](https://www.gov.uk/government/publications/national-curriculum-in-england-computing-programmes-of-study/national-curriculum-in-england-computing-programmes-of-study)
