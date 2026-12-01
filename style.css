@@ -402,3 +402,35 @@ body.dark-mode .search-control input[type=search]{background:transparent!importa
 .race-player{bottom:16px;background:#146b91;border:2px solid #77e2fa;color:#fff;box-shadow:0 0 18px rgba(25,213,245,.35)}
 .race-obstacle{top:var(--ahead);background:#7e3b39;border:2px solid #ed9d87;color:white}
 @media(max-width:650px){.arcade-game .arcade-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dungeon-arena-real{gap:8px;padding:12px}.combat-avatar{height:80px}.dungeon-actions{grid-template-columns:1fr}.space-grid{gap:3px}.race-track-real{height:200px}}
+
+/* Question-first arcade layout */
+.question-arcade{display:grid;gap:20px}
+.arcade-year-picker{display:grid;grid-template-columns:minmax(150px,1fr) minmax(180px,2fr);gap:10px 16px;align-items:center;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.arcade-year-picker label{font-weight:700}
+.arcade-select{width:100%;min-width:0;min-height:44px;padding:10px 38px 10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface,var(--panel));color:var(--ink);font:inherit}
+.arcade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.arcade-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.arcade-card .button{margin-top:auto}
+.arcade-game-mark{height:104px;width:100%;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#102f52,#07182a);border:1px solid #24617d;color:#a5e9fa;font:800 32px 'JetBrains Mono',monospace;letter-spacing:.08em}
+.mark-bughunt{background:linear-gradient(135deg,#263e35,#101f1b);color:#a5e6b5;border-color:#4e8c6a}
+.mark-boss{background:linear-gradient(135deg,#492c38,#1c1727);color:#f0a4a4;border-color:#95586a}
+.arcade-card-meta{font-size:13px}
+.arcade-game-head{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 0}
+.arcade-game-head h2{margin:0}
+.arcade-round{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--muted)}
+.arcade-progress{height:8px;border-radius:10px;background:var(--soft);overflow:hidden}
+.arcade-progress span{display:block;height:100%;background:var(--accent);transition:width .2s}
+.arcade-question-card{padding:clamp(18px,4vw,30px);display:grid;gap:16px}
+.arcade-question-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px}
+.arcade-question-card h3{font-size:clamp(19px,3vw,26px);line-height:1.4;margin:0}
+.arcade-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.arcade-option{display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;min-height:58px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.arcade-option:hover{border-color:var(--accent);background:var(--soft)}
+.arcade-option-key{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:6px;background:var(--soft);font-weight:800;font-family:monospace}
+.arcade-feedback{min-height:44px;padding:12px;border-radius:8px;background:var(--soft);color:var(--muted)}
+.arcade-feedback.is-correct{color:#237b4b;background:rgba(48,160,100,.1)}
+.arcade-feedback.is-wrong{color:#b75a50;background:rgba(190,75,65,.1)}
+.arcade-finish{text-align:center;padding:30px;display:grid;justify-items:center;gap:12px}
+.arcade-finish h2{font-size:36px;margin:0}
+.arcade-finish-mark{font:800 12px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--accent)}
+@media(max-width:720px){.arcade-grid{grid-template-columns:1fr}.arcade-year-picker{grid-template-columns:1fr;gap:8px}.arcade-options{grid-template-columns:1fr}.arcade-game-head{align-items:flex-start;flex-direction:column}}
