@@ -35,7 +35,7 @@ function validState(s) {
   return typeof s.created === 'string' && typeof s.modified === 'string' && Number.isFinite(created) && Number.isFinite(modified) && modified >= created && modified <= Date.now() + 86400000;
 }
 function persist(){state.modified=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(state));applySettings()}
-function applySettings(){const s=state.settings,b=document.body,c=s.custom,prefersMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;b.dataset.theme=s.theme;b.dataset.card=c.card;b.style?.setProperty('--custom-canvas',c.background);b.style?.setProperty('--custom-accent',c.accent);b.style?.setProperty('--custom-ink',colorInk(c.background));b.style?.setProperty('--custom-accent-ink',colorInk(c.accent));b.style?.setProperty('--custom-blur',c.blur+'px');b.style?.setProperty('--custom-radius',c.corner+'px');b.style?.setProperty('--custom-edge',c.border+'%');b.style?.setProperty('--custom-alpha',c.transparency+'%');for(const [name,on] of [['large',s.font==='large'],['largest',s.font==='largest'],['contrast',s.contrast||s.theme==='high-contrast'],['dark-mode',!['light','soft-grey','warm-paper','lavender'].includes(s.theme)],['sans-font',s.fontFamily==='sans'],['serif-font',s.fontFamily==='serif'],['dyslexia-font',s.fontFamily==='dyslexia'],['system-font',s.fontFamily==='system'],['reduced-transparency',s.transparency],['no-motion',s.motion||s.animation==='off'||prefersMotion],['subtle-motion',s.animation==='subtle'&&!prefersMotion],['compact-layout',s.layout==='compact'],['comfortable-layout',s.layout==='comfortable'],['large-buttons',s.largeButtons],['large-question',s.largeQuestion],['wide-spacing',s.lineSpacing==='spacious'],['wide-reading',s.readingWidth==='wide'],['no-background-effects',!s.backgroundEffects]])b.classList.toggle(name,!!on);for(const [id,key] of [['fontSize','font'],['themeSelect','theme'],['fontSelect','fontFamily'],['contrastToggle','contrast'],['transparencyToggle','transparency'],['motionToggle','motion'],['randomizeToggle','randomize'],['attemptLimit','maxAttempts'],['layoutSelect','layout'],['lineSpacingSelect','lineSpacing'],['readingWidthSelect','readingWidth'],['animationSelect','animation'],['backgroundEffectsToggle','backgroundEffects'],['largeButtonsToggle','largeButtons'],['largeQuestionToggle','largeQuestion']]){const el=document.querySelector('#'+id);if(el)el[el.type==='checkbox'?'checked':'value']=s[key]}for(const [id,key] of [['customAccent','accent'],['customBackground','background'],['customCard','card'],['customBorder','border'],['customTransparency','transparency'],['customBlur','blur'],['customCorner','corner']]){const el=document.querySelector('#'+id);if(el)el.value=c[key]}}
+function applySettings(){const s=state.settings,b=document.body,c=s.custom,prefersMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;b.dataset.theme=s.theme;b.dataset.card=c.card;b.dataset.fontFamily=s.fontFamily||'sans';b.style?.setProperty('--custom-canvas',c.background);b.style?.setProperty('--custom-accent',c.accent);b.style?.setProperty('--custom-ink',colorInk(c.background));b.style?.setProperty('--custom-accent-ink',colorInk(c.accent));b.style?.setProperty('--custom-blur',c.blur+'px');b.style?.setProperty('--custom-radius',c.corner+'px');b.style?.setProperty('--custom-edge',c.border+'%');b.style?.setProperty('--custom-alpha',c.transparency+'%');for(const [name,on] of [['large',s.font==='large'],['largest',s.font==='largest'],['contrast',s.contrast||s.theme==='high-contrast'],['dark-mode',!['light','soft-grey','warm-paper','lavender'].includes(s.theme)],['sans-font',s.fontFamily==='sans'],['serif-font',s.fontFamily==='serif'],['dyslexia-font',s.fontFamily==='dyslexia'],['system-font',s.fontFamily==='system'],['reduced-transparency',s.transparency],['no-motion',s.motion||s.animation==='off'||prefersMotion],['subtle-motion',s.animation==='subtle'&&!prefersMotion],['compact-layout',s.layout==='compact'],['comfortable-layout',s.layout==='comfortable'],['large-buttons',s.largeButtons],['large-question',s.largeQuestion],['wide-spacing',s.lineSpacing==='spacious'],['wide-reading',s.readingWidth==='wide'],['no-background-effects',!s.backgroundEffects]])b.classList.toggle(name,!!on);for(const [id,key] of [['fontSize','font'],['themeSelect','theme'],['fontSelect','fontFamily'],['contrastToggle','contrast'],['transparencyToggle','transparency'],['motionToggle','motion'],['randomizeToggle','randomize'],['attemptLimit','maxAttempts'],['layoutSelect','layout'],['lineSpacingSelect','lineSpacing'],['readingWidthSelect','readingWidth'],['animationSelect','animation'],['backgroundEffectsToggle','backgroundEffects'],['largeButtonsToggle','largeButtons'],['largeQuestionToggle','largeQuestion']]){const el=document.querySelector('#'+id);if(el)el[el.type==='checkbox'?'checked':'value']=s[key]}for(const [id,key] of [['customAccent','accent'],['customBackground','background'],['customCard','card'],['customBorder','border'],['customTransparency','transparency'],['customBlur','blur'],['customCorner','corner']]){const el=document.querySelector('#'+id);if(el)el.value=c[key]}}
 function colorInk(hex){const c=hex.slice(1);const rgb=[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.42?'#111':'#f6f6f6'}
 function previewCustomTheme(){const p=document.querySelector('#themePreview');if(!p)return;const background=document.querySelector('#customBackground').value,accent=document.querySelector('#customAccent').value;p.style.setProperty('--preview-bg',background);p.style.setProperty('--preview-accent',accent);p.style.setProperty('--preview-border',`${document.querySelector('#customBorder').value}%`);p.style.setProperty('--preview-alpha',`${document.querySelector('#customTransparency').value}%`);p.style.setProperty('--preview-blur',`${document.querySelector('#customBlur').value}px`);p.style.setProperty('--preview-radius',`${document.querySelector('#customCorner').value}px`);p.style.color=colorInk(background);p.dataset.card=document.querySelector('#customCard').value}
 function applyCustomTheme(){const c={accent:document.querySelector('#customAccent').value,background:document.querySelector('#customBackground').value,card:document.querySelector('#customCard').value,border:+document.querySelector('#customBorder').value,transparency:+document.querySelector('#customTransparency').value,blur:+document.querySelector('#customBlur').value,corner:+document.querySelector('#customCorner').value};if(!/^#[0-9a-f]{6}$/i.test(c.accent)||!/^#[0-9a-f]{6}$/i.test(c.background)||![c.border,c.transparency,c.blur,c.corner].every(Number.isFinite))return;state.settings.custom=c;state.settings.theme='custom';persist()}
@@ -61,35 +61,37 @@ async function runPython(){
  const button=document.querySelector('#runPython');
  if(button){button.disabled=true;button.textContent='Running…'}
  out.textContent='Starting Python…';
- window.pyLines=[];
+ const outputLines=[];
  pyInputBuffer=[];
  try{
   if(!pyReady)pyReady=initializePythonRuntime();
   const runtime=await pyReady;
-  runtime.setStdout({batched:line=>window.pyLines.push(line)});
-  runtime.setStderr({batched:line=>window.pyLines.push(line)});
+  runtime.setStdout({batched:line=>outputLines.push(String(line))});
+  runtime.setStderr({batched:line=>outputLines.push(String(line))});
   runtime.setStdin({stdin:()=>{
    if(!pyInputBuffer.length){
     const answer=window.prompt('Python input:');
     if(answer===null)return -1;
-    pyInputBuffer=Array.from(answer+'\n',character=>character.codePointAt(0));
+    pyInputBuffer=Array.from(answer+'\\n',character=>character.codePointAt(0));
    }
    return pyInputBuffer.shift();
   }});
   await runtime.runPythonAsync(code);
-  const result=window.pyLines.join('\n');
+  const result=outputLines.join('\\n');
   out.textContent=result||'Program finished successfully. No output was printed. Add print(...) to display a result.';
-  const complete=activeChallenge==='1'?/^Hello, .+/m.test(result):activeChallenge==='2'?/Total:\s*-?\d+/m.test(result):activeChallenge==='3'?result.trim()==='1\n2\n3\n4\n5':false;
+  const complete=activeChallenge==='1'?/^Hello, .+/m.test(result):activeChallenge==='2'?/Total:\\s*-?\\d+/m.test(result):activeChallenge==='3'?result.trim()==='1\\n2\\n3\\n4\\n5':false;
   if(complete&&!state.pythonDone.includes(activeChallenge)){
    state.pythonDone.push(activeChallenge);recordActivity(15);persist();
-   out.textContent+='\n\nChallenge '+activeChallenge+' complete — recorded in your progress.';
+   out.textContent+='\\n\\nChallenge '+activeChallenge+' complete — recorded in your progress.';
    activeChallenge=null;
   }else if(complete)activeChallenge=null;
  }catch(error){
-  const message=String(error?.message||error).replace(/^PythonError:\s*/,'');
-  out.textContent='Python error: '+message+'\n\n'+explainPythonError(message);
-  if(/Could not load Python|Failed to fetch|NetworkError|loadPyodide is not defined/i.test(message))pyReady=null;
+  const message=String(error?.message||error).replace(/^PythonError:\\s*/,'');
+  const partial=outputLines.join('\\n');
+  out.textContent=(partial?partial+'\\n\\n':'')+'Python error: '+message+'\\n\\n'+explainPythonError(message);
+  if(/Could not download|Python could not start|took too long|Failed to fetch|NetworkError|loadPyodide is not defined/i.test(message))pyReady=null;
  }finally{
+  pyInputBuffer=[];
   if(button){button.disabled=false;button.textContent='Run code'}
  }
 }
@@ -103,19 +105,33 @@ function explainPythonError(message){
 }
 function initializePythonRuntime(){
  return new Promise((resolve,reject)=>{
-  const start=()=>window.loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'}).then(resolve,reject);
+  let settled=false;
+  const finish=(error,runtime)=>{
+   if(settled)return;
+   settled=true;
+   clearTimeout(timeout);
+   if(error)reject(error);else resolve(runtime);
+  };
+  const timeout=setTimeout(()=>finish(Error('Python took too long to load. Check your connection and try again.')),30000);
+  const start=()=>{
+   if(typeof window.loadPyodide!=='function'){finish(Error('The Python runtime script loaded, but Pyodide was not available. Refresh the page and try again.'));return}
+   window.loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'}).then(runtime=>finish(null,runtime),error=>finish(Error('Python could not start: '+(error?.message||error))));
+  };
   if(typeof window.loadPyodide==='function'){start();return}
   let script=document.querySelector('script[data-byte-pyodide]');
+  if(script?.dataset.loaded==='true'){start();return}
   if(!script){
    script=document.createElement('script');
    script.dataset.bytePyodide='true';
    script.src='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js';
    script.async=true;
-   script.onerror=()=>reject(Error('Could not download the Python runtime. Check your internet connection, then try again.'));
+   script.addEventListener('load',()=>{script.dataset.loaded='true';start()},{once:true});
+   script.addEventListener('error',()=>finish(Error('Could not download the Python runtime. Check your internet connection, then try again.')),{once:true});
    document.head.append(script);
+   return;
   }
-  script.addEventListener('load',start,{once:true});
-  script.addEventListener('error',()=>reject(Error('Could not download the Python runtime. Check your internet connection, then try again.')),{once:true});
+  script.addEventListener('load',()=>{script.dataset.loaded='true';start()},{once:true});
+  script.addEventListener('error',()=>finish(Error('Could not download the Python runtime. Check your internet connection, then try again.')),{once:true});
  });
 }
 function dashboardPage(){const attempts=state.attempts,total=attempts.length,right=attempts.filter(a=>a.correct).length,accuracy=total?Math.round(right/total*100):0,subjects=window.BYTE_SUBJECTS.map(s=>{const qs=attempts.filter(a=>a.subject===s.id),unique=new Set(qs.map(a=>a.questionId)).size,score=qs.length?Math.round(qs.filter(a=>a.correct).length/qs.length*100):0;return `<div class="panel topic-progress"><strong>${esc(s.name)}</strong><span>${unique} questions attempted · ${score}% correct</span><div class="track"><i style="width:${Math.min(100,unique/300*100)}%"></i></div></div>`}).join(''),badges={'first-question':'First question','questions-50':'50 questions','accuracy-80':'80% accuracy','streak-3':'Three-day streak'};wrap('YOUR BYTE','Practice progress','Questions, quiz results and settings are saved on this device.',`<div class="stat-grid"><div class="panel stat"><strong>${total}</strong><span>Questions attempted</span></div><div class="panel stat"><strong>${state.games.debug.wins+state.games.packet.wins+state.games.logic.wins}</strong><span>Game challenges cleared</span></div><div class="panel stat"><strong>${right}</strong><span>Correct answers</span></div><div class="panel stat"><strong>${accuracy}%</strong><span>Accuracy</span></div><div class="panel stat"><strong>${state.xp}</strong><span>Experience points</span></div><div class="panel stat"><strong>${state.streak.days}</strong><span>Day streak</span></div></div><div class="section-head"><h2>By subject</h2></div><div class="progress-list">${subjects}</div><div class="section-head"><h2>Achievements</h2></div><div class="panel reward-list">${state.achievements.length?state.achievements.map(id=>`<span class="reward-chip">${esc(badges[id]||id)}</span>`).join(' '):'<p class="muted">Answer questions to earn practice achievements.</p>'}</div><div class="button-row">${link('subjects','Start practising','button primary')}${link('games','Play games','button')}</div>`) }
