@@ -120,9 +120,9 @@ function BYTE_BUILD_BANK(subject,seed){
  if(!source)return [];
  const years=[7,8,9,10,11],result=[];
  for(const year of years){
-  const count=year===11?100:50,r=BYTE_RNG_FOR(seed===undefined?BYTE_HASH(topic+'|'+year).split('').reduce((n,c)=>Math.imul(n,33)+c.charCodeAt(0),5381)>>>0:(seed+year*2654435761)>>>0);
+  const count=100,r=BYTE_RNG_FOR(seed===undefined?BYTE_HASH(topic+'|'+year).split('').reduce((n,c)=>Math.imul(n,33)+c.charCodeAt(0),5381)>>>0:(seed+year*2654435761)>>>0);
   for(let i=0;i<count;i++){
-   const q=BYTE_ORIGINAL_SOURCE.generate(topic,year,r,i),id=topic+'-y'+year+'-'+BYTE_HASH(topic+'|'+year+'|'+q.q+'|'+q.a);
+   const q=BYTE_ORIGINAL_SOURCE.generate(topic,year,r,i),id=topic+'-y'+year+'-'+BYTE_HASH(topic+'|'+year+'|'+i+'|'+q.q+'|'+q.a);
    const label=['Introductory','Foundation','Developing','GCSE','GCSE exam practice'][year-7];
    result.push({id,subject:topic,year,topic:source.name,difficulty:label+' · Year '+year,type:'short',prompt:q.q,answer:q.a,explanation:q.e});
   }
