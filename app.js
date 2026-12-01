@@ -64,7 +64,7 @@ async function runPython(){
  window.pyLines=[];
  pyInputBuffer=[];
  try{
-  if(!pyReady)pyReady=loadPyodide();
+  if(!pyReady)pyReady=initializePythonRuntime();
   const runtime=await pyReady;
   runtime.setStdout({batched:line=>window.pyLines.push(line)});
   runtime.setStderr({batched:line=>window.pyLines.push(line)});
@@ -101,7 +101,7 @@ function explainPythonError(message){
  if(message.includes('ZeroDivisionError'))return'ZeroDivisionError: a value was divided by zero. Check the divisor before dividing.';
  return'Check the line number and message. Try running a smaller part of the program to find where it first goes wrong.';
 }
-function loadPyodide(){
+function initializePythonRuntime(){
  return new Promise((resolve,reject)=>{
   const start=()=>window.loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'}).then(resolve,reject);
   if(typeof window.loadPyodide==='function'){start();return}
