@@ -45,10 +45,10 @@ function appContext(){
   return context;
 }
 
-test('BYTE keeps its original subject volume across five exact year groups',()=>{
+test('BYTE builds question banks for all thirteen subjects across five exact year groups',()=>{
   const c=appContext(),subjects=c.window.BYTE_SUBJECTS;
-  assert.equal(subjects.length,8);
-  assert.deepEqual(Array.from(subjects,x=>x.id),['binary','shifts','hex','python','data','logic','algorithms','networks']);
+  assert.equal(subjects.length,13);
+  assert.deepEqual(Array.from(subjects,x=>x.id),['binary','shifts','hex','python','data','logic','algorithms','networks','systems','storage','security','databases','impacts']);
   for(const subject of subjects){
     const bank=c.window.BYTE_BUILD_BANK(subject);
     assert.equal(bank.length,300,subject.id);
@@ -57,9 +57,9 @@ test('BYTE keeps its original subject volume across five exact year groups',()=>
   }
 });
 
-test('question source retains the eight BYTE practice subjects',()=>{
+test('question source retains all BYTE practice subjects',()=>{
   const imported=fs.readFileSync(path.join(root,'question-bank.js'),'utf8');
-  for(const id of ['binary','shifts','hex','python','data','logic','algorithms','networks'])assert.ok(imported.includes(`id:'${id}'`));
+  for(const id of ['binary','shifts','hex','python','data','logic','algorithms','networks','systems','storage','security','databases','impacts'])assert.ok(imported.includes(`id:'${id}'`));
   assert.match(imported,/function BYTE_BUILD_BANK/);
 });
 
@@ -361,4 +361,25 @@ test('text inputs and labels use consistent full-width stacked layout', () => {
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
   assert.match(css, /label:not\(\.check-label\):not\(\.choice\)[\s\S]*?display:block/);
   assert.match(css, /input\[type=search\][\s\S]*?width:100%/);
+});
+
+test('Year 7 binary questions and lesson content stay within four-bit foundations',()=>{
+  const c=appContext();
+  const questions=c.window.BYTE_BUILD_BANK('binary',123).filter(q=>q.year===7);
+  assert.ok(questions.length>0);
+  assert.ok(questions.every(q=>!/(eight-bit|8-bit|128, 64, 32)/i.test(q.prompt)));
+  const lesson=fs.readFileSync(path.join(root,'learning-lessons.js'),'utf8');
+  assert.match(lesson,/four-bit number/);
+  assert.match(lesson,/place values from left to right are 8, 4, 2 and 1/);
+});
+test('all thirteen subject generators execute for every year without missing explanations',()=>{
+  const c=appContext();
+  for(const subject of c.window.BYTE_SUBJECTS){
+    const bank=c.window.BYTE_BUILD_BANK(subject.id,123);
+    for(const year of [7,8,9,10,11]){
+      const questions=bank.filter(q=>q.year===year);
+      assert.ok(questions.length>0,subject.id+' Year '+year);
+      assert.ok(questions.every(q=>q.prompt&&q.answer!==undefined&&q.explanation),subject.id+' Year '+year);
+    }
+  }
 });
