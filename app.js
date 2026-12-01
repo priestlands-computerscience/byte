@@ -110,7 +110,7 @@ function initializePythonRuntime(){
    if(settled)return;
    settled=true;
    clearTimeout(timeout);
-   if(error)reject(error);else resolve(runtime);
+   if(error){const pending=document.querySelector('script[data-byte-pyodide]:not([data-loaded="true"])');pending?.remove();reject(error)}else resolve(runtime);
   };
   const timeout=setTimeout(()=>finish(Error('Python took too long to load. Check your connection and try again.')),30000);
   const start=()=>{
