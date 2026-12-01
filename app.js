@@ -52,11 +52,72 @@ function numInput(id,base){const s=document.querySelector(id).value.trim();if(!s
 function pythonPage(){wrap('PRACTISE · PROGRAMMING','Python playground','Write Python in your browser. Run it, inspect the output, then try a challenge.',`<div class="tool-layout"><section class="panel tool-main"><h2>Your code</h2><p>Use print() to show a result. Python starts after the runtime has loaded.</p><textarea id="pythonCode" class="editor" aria-label="Python code editor" spellcheck="false">name = "BYTE learner"\nprint("Hello, " + name)\nprint(6 * 7)</textarea><div class="button-row"><button id="runPython" class="button primary" type="button">Run code</button><button id="resetPython" class="button" type="button">Reset example</button></div><div id="pythonOutput" class="console" aria-live="polite">Python runtime loads when you run your first program. An internet connection is needed the first time.</div><h2 style="margin-top:28px">Choose a challenge</h2><div class="choices"><button class="choice" data-action="py:1">1 · Ask for a name and greet the user.</button><button class="choice" data-action="py:2">2 · Ask for two numbers and print their total.</button><button class="choice" data-action="py:3">3 · Use a loop to print 1 to 5.</button></div></section><aside class="panel tool-side"><h2>What the example does</h2><p><code>name = ...</code> stores text in a variable.</p><p><code>print()</code> displays a value in the console.</p><p><code>6 * 7</code> multiplies two numbers. Try changing them and run again.</p></aside></div>`)}
 function pythonEditorPage(){pythonPage();const old=document.querySelector('#pythonCode');old.outerHTML=`<div class="editor-shell"><div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div><div class="code-stage"><pre id="codeHighlight" class="code-highlight" aria-hidden="true"></pre><textarea id="pythonCode" class="editor" aria-label="Python code editor" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(old.value)}</textarea></div></div><p class="editor-help">Tab inserts four spaces. The highlighted view is for reading; edit in the code area.</p>`;document.querySelector('#runPython').insertAdjacentHTML('afterend','<button id="copyPython" class="button" type="button">Copy code</button>');updateEditorHighlight()}
 function updateEditorHighlight(){const editor=document.querySelector('#pythonCode'),highlight=document.querySelector('#codeHighlight'),gutter=document.querySelector('#lineNumbers');if(!editor||!highlight)return;const code=editor.value,tokens=/(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield|print|input|range|len|int|str|float|list|max|min|sum)\b|\b\d+(?:\.\d+)?\b)/g;let rendered='',last=0;for(const match of code.matchAll(tokens)){rendered+=esc(code.slice(last,match.index));const token=match[0],kind=token.startsWith('#')?'comment':/^['"]/.test(token)?'string':/^\d/.test(token)?'number':'keyword';rendered+=`<span class="tok-${kind}">${esc(token)}</span>`;last=match.index+token.length}rendered+=esc(code.slice(last));highlight.innerHTML=rendered+(code.endsWith('\n')?' ':'');gutter.textContent=Array.from({length:code.split('\n').length},(_,i)=>i+1).join('\n');highlight.scrollTop=editor.scrollTop;highlight.scrollLeft=editor.scrollLeft;gutter.scrollTop=editor.scrollTop}
-let pyReady,activeChallenge=null;
-async function runPython(){const out=document.querySelector('#pythonOutput'),code=document.querySelector('#pythonCode').value;if(code.length>12000){out.textContent='This editor accepts up to 12,000 characters.';return}out.textContent='Loading Python…';try{if(!pyReady)pyReady=loadPyodide({stdout:s=>pyOutput(s),stderr:s=>pyOutput(s),stdin:()=>window.prompt('Python input:')??''});await pyReady;window.pyLines=[];await pyReady.runPythonAsync(code);const result=window.pyLines.join('\n');out.textContent=window.pyLines.length?result:'Program finished. No output was printed.';const complete=activeChallenge==='1'?/^Hello, .+/m.test(result):activeChallenge==='2'?/Total:\s*-?\d+/m.test(result):activeChallenge==='3'?result.trim()==='1\n2\n3\n4\n5':false;if(complete&&!state.pythonDone.includes(activeChallenge)){state.pythonDone.push(activeChallenge);recordActivity(15);persist();out.textContent+=`\n\nChallenge ${activeChallenge} complete — recorded in your progress.`;activeChallenge=null}else if(complete)activeChallenge=null}catch(e){const message=String(e).replace(/^PythonError:\s*/, '');out.textContent=`Python error: ${message}\n\n${explainPythonError(message)}`;if(message.includes('Could not load Python'))pyReady=null}}
-function explainPythonError(message){if(message.includes('NameError'))return'NameError: check the spelling of each variable and make sure it has a value before you use it.';if(message.includes('SyntaxError'))return'SyntaxError: check brackets, quotation marks, colons and spelling on the reported line.';if(message.includes('IndentationError'))return'IndentationError: Python uses consistent spaces to show which lines belong inside a loop, function or condition.';if(message.includes('TypeError'))return'TypeError: check that the values you combine have compatible types. Convert input text with int() or float() when needed.';if(message.includes('ZeroDivisionError'))return'ZeroDivisionError: a value was divided by zero. Check the divisor before dividing.';return'Check the line number and message. Run a smaller part of the program to find where it first goes wrong.'}
-window.pyOutput=s=>{window.pyLines??=[];window.pyLines.push(s)};
-function loadPyodide(options){return new Promise((resolve,reject)=>{if(window.loadPyodide)return window.loadPyodide(options).then(resolve,reject);const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js';script.onload=()=>window.loadPyodide(options).then(resolve,reject);script.onerror=()=>reject(Error('Could not load Python. Check your internet connection and try again.'));document.head.append(script)})}
+let pyReady,activeChallenge=null,pyInputBuffer=[];
+async function runPython(){
+ const out=document.querySelector('#pythonOutput'),editor=document.querySelector('#pythonCode');
+ if(!out||!editor)return;
+ const code=editor.value;
+ if(code.length>12000){out.textContent='This editor accepts up to 12,000 characters.';return}
+ const button=document.querySelector('#runPython');
+ if(button){button.disabled=true;button.textContent='Running…'}
+ out.textContent='Starting Python…';
+ window.pyLines=[];
+ pyInputBuffer=[];
+ try{
+  if(!pyReady)pyReady=loadPyodide();
+  const runtime=await pyReady;
+  runtime.setStdout({batched:line=>window.pyLines.push(line)});
+  runtime.setStderr({batched:line=>window.pyLines.push(line)});
+  runtime.setStdin({stdin:()=>{
+   if(!pyInputBuffer.length){
+    const answer=window.prompt('Python input:');
+    if(answer===null)return -1;
+    pyInputBuffer=Array.from(answer+'\n',character=>character.codePointAt(0));
+   }
+   return pyInputBuffer.shift();
+  }});
+  await runtime.runPythonAsync(code);
+  const result=window.pyLines.join('\n');
+  out.textContent=result||'Program finished successfully. No output was printed. Add print(...) to display a result.';
+  const complete=activeChallenge==='1'?/^Hello, .+/m.test(result):activeChallenge==='2'?/Total:\s*-?\d+/m.test(result):activeChallenge==='3'?result.trim()==='1\n2\n3\n4\n5':false;
+  if(complete&&!state.pythonDone.includes(activeChallenge)){
+   state.pythonDone.push(activeChallenge);recordActivity(15);persist();
+   out.textContent+='\n\nChallenge '+activeChallenge+' complete — recorded in your progress.';
+   activeChallenge=null;
+  }else if(complete)activeChallenge=null;
+ }catch(error){
+  const message=String(error?.message||error).replace(/^PythonError:\s*/,'');
+  out.textContent='Python error: '+message+'\n\n'+explainPythonError(message);
+  if(/Could not load Python|Failed to fetch|NetworkError|loadPyodide is not defined/i.test(message))pyReady=null;
+ }finally{
+  if(button){button.disabled=false;button.textContent='Run code'}
+ }
+}
+function explainPythonError(message){
+ if(message.includes('NameError'))return'NameError: check variable spelling and make sure the variable has a value before you use it.';
+ if(message.includes('SyntaxError'))return'SyntaxError: check brackets, quotation marks, colons and spelling on the reported line.';
+ if(message.includes('IndentationError'))return'IndentationError: use consistent indentation. Python commonly uses four spaces inside loops, functions and conditions.';
+ if(message.includes('TypeError'))return'TypeError: check that the values you combine have compatible types. Convert input text with int() or float() when needed.';
+ if(message.includes('ZeroDivisionError'))return'ZeroDivisionError: a value was divided by zero. Check the divisor before dividing.';
+ return'Check the line number and message. Try running a smaller part of the program to find where it first goes wrong.';
+}
+function loadPyodide(){
+ return new Promise((resolve,reject)=>{
+  const start=()=>window.loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'}).then(resolve,reject);
+  if(typeof window.loadPyodide==='function'){start();return}
+  let script=document.querySelector('script[data-byte-pyodide]');
+  if(!script){
+   script=document.createElement('script');
+   script.dataset.bytePyodide='true';
+   script.src='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js';
+   script.async=true;
+   script.onerror=()=>reject(Error('Could not download the Python runtime. Check your internet connection, then try again.'));
+   document.head.append(script);
+  }
+  script.addEventListener('load',start,{once:true});
+  script.addEventListener('error',()=>reject(Error('Could not download the Python runtime. Check your internet connection, then try again.')),{once:true});
+ });
+}
 function dashboardPage(){const attempts=state.attempts,total=attempts.length,right=attempts.filter(a=>a.correct).length,accuracy=total?Math.round(right/total*100):0,subjects=window.BYTE_SUBJECTS.map(s=>{const qs=attempts.filter(a=>a.subject===s.id),unique=new Set(qs.map(a=>a.questionId)).size,score=qs.length?Math.round(qs.filter(a=>a.correct).length/qs.length*100):0;return `<div class="panel topic-progress"><strong>${esc(s.name)}</strong><span>${unique} questions attempted · ${score}% correct</span><div class="track"><i style="width:${Math.min(100,unique/300*100)}%"></i></div></div>`}).join(''),badges={'first-question':'First question','questions-50':'50 questions','accuracy-80':'80% accuracy','streak-3':'Three-day streak'};wrap('YOUR BYTE','Practice progress','Questions, quiz results and settings are saved on this device.',`<div class="stat-grid"><div class="panel stat"><strong>${total}</strong><span>Questions attempted</span></div><div class="panel stat"><strong>${state.games.debug.wins+state.games.packet.wins+state.games.logic.wins}</strong><span>Game challenges cleared</span></div><div class="panel stat"><strong>${right}</strong><span>Correct answers</span></div><div class="panel stat"><strong>${accuracy}%</strong><span>Accuracy</span></div><div class="panel stat"><strong>${state.xp}</strong><span>Experience points</span></div><div class="panel stat"><strong>${state.streak.days}</strong><span>Day streak</span></div></div><div class="section-head"><h2>By subject</h2></div><div class="progress-list">${subjects}</div><div class="section-head"><h2>Achievements</h2></div><div class="panel reward-list">${state.achievements.length?state.achievements.map(id=>`<span class="reward-chip">${esc(badges[id]||id)}</span>`).join(' '):'<p class="muted">Answer questions to earn practice achievements.</p>'}</div><div class="button-row">${link('subjects','Start practising','button primary')}${link('games','Play games','button')}</div>`) }
 function savesPage(){wrap('YOUR BYTE','Save / load','Your progress is saved on this device. Exported save files are encrypted automatically.',`<div class="saves-grid"><section class="panel saves-card"><p class="eyebrow">BACK UP</p><h2>Export a save file</h2><p>BYTE automatically encrypts your save using its built-in AES-256 key. No password or setup is needed.</p><div class="button-row">${btn('Download encrypted save','exportSave','button primary')}</div><div id="exportStatus" class="result-box" aria-live="polite"></div></section><section class="panel saves-card"><p class="eyebrow">RESTORE</p><h2>Load a save file</h2><p>Choose a BYTE save file from any browser or device. Changed or damaged files are rejected automatically.</p><div class="field"><label for="importFile">Save file</label><input type="file" id="importFile" accept=".byte,application/json"></div><div class="button-row">${btn('Load save file','importSave','button primary')}</div><div id="importStatus" class="result-box" aria-live="polite"></div></section></div><p class="notice" style="margin-top:14px"><strong>Automatic encryption:</strong> BYTE uses a built-in AES-256-GCM key, so encrypted saves can be restored on another browser or device without a password. The key is included in the website code. This makes save files unreadable to casual inspection and detects edits, but a determined person who examines the site can extract the key and decrypt or forge saves.</p><p class="notice">This protects exported files against straightforward editing and detects tampering. It is not a full anti-cheat system: because BYTE runs entirely in the browser, someone who can modify the site or run their own code can still alter local progress and create a new save. Preventing that requires server-side validation.</p>`)}
 
