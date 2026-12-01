@@ -407,7 +407,7 @@ test('incorrect practice, subject, timed and review answers never reveal solutio
   const retry=app.slice(app.indexOf('function submitRetryAnswer()'),app.indexOf('function checkSubjectAnswer()'));
   const timed=app.slice(app.indexOf('function answerTimedQuestion()'),app.indexOf('function nextTimedQuestion()'));
   for(const handler of [practice,subject,retry,timed]){
-    assert.doesNotMatch(handler,/q\.answer|r\\.q\.answer|Correct answer:|Answer:/i);
+    assert.doesNotMatch(handler,/q\.answer|r\.q\.answer|Correct answer:|Answer:/i);
     assert.match(handler,/Not quite/);
   }
   assert.match(practice,/Try again/);
