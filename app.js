@@ -72,23 +72,23 @@ async function runPython(){
    if(!pyInputBuffer.length){
     const answer=window.prompt('Python input:');
     if(answer===null)return -1;
-    pyInputBuffer=Array.from(answer+'\\n',character=>character.codePointAt(0));
+    pyInputBuffer=Array.from(answer+'\n',character=>character.codePointAt(0));
    }
    return pyInputBuffer.shift();
   }});
   await runtime.runPythonAsync(code);
-  const result=outputLines.join('\\n');
+  const result=outputLines.join('\n');
   out.textContent=result||'Program finished successfully. No output was printed. Add print(...) to display a result.';
-  const complete=activeChallenge==='1'?/^Hello, .+/m.test(result):activeChallenge==='2'?/Total:\\s*-?\\d+/m.test(result):activeChallenge==='3'?result.trim()==='1\\n2\\n3\\n4\\n5':false;
+  const complete=activeChallenge==='1'?/^Hello, .+/m.test(result):activeChallenge==='2'?/Total:\s*-?\d+/m.test(result):activeChallenge==='3'?result.trim()==='1\n2\n3\n4\n5':false;
   if(complete&&!state.pythonDone.includes(activeChallenge)){
    state.pythonDone.push(activeChallenge);recordActivity(15);persist();
-   out.textContent+='\\n\\nChallenge '+activeChallenge+' complete — recorded in your progress.';
+   out.textContent+='\n\nChallenge '+activeChallenge+' complete — recorded in your progress.';
    activeChallenge=null;
   }else if(complete)activeChallenge=null;
  }catch(error){
-  const message=String(error?.message||error).replace(/^PythonError:\\s*/,'');
-  const partial=outputLines.join('\\n');
-  out.textContent=(partial?partial+'\\n\\n':'')+'Python error: '+message+'\\n\\n'+explainPythonError(message);
+  const message=String(error?.message||error).replace(/^PythonError:\s*/,'');
+  const partial=outputLines.join('\n');
+  out.textContent=(partial?partial+'\n\n':'')+'Python error: '+message+'\n\n'+explainPythonError(message);
   if(/Could not download|Python could not start|took too long|Failed to fetch|NetworkError|loadPyodide is not defined/i.test(message))pyReady=null;
  }finally{
   pyInputBuffer=[];
