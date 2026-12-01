@@ -1,75 +1,116 @@
-/* BYTE arcade: four themed games powered by the real BYTE question bank. */
+/* BYTE Arcade: four playable, keyboard-accessible mini-games. */
 (function(){
-  const SUBJECTS=[{id:'binary',name:'Binary'},{id:'hex',name:'Hexadecimal'},{id:'python',name:'Python'}];
-  const YEARS=[7,8,9,10,11];
-  const GAME_INFO={
-    tycoon:{title:'BYTE City Tycoon',tag:'BUILD YOUR TECH EMPIRE',desc:'Start with a tiny computer shop. Answer customer challenges, earn cash, hire staff and grow a tech empire.',icon:'🏙️'},
-    dungeon:{title:'Dungeon of Logic',tag:'QUEST · FIGHT · LOOT',desc:'Explore a dungeon, battle monsters and collect loot. Correct answers power your attacks.',icon:'⚔️'},
-    space:{title:'Galactic Rescue',tag:'EXPLORE THE STARS',desc:'Repair your ship, rescue stranded crews and unlock new sectors across the galaxy.',icon:'🚀'},
-    racing:{title:'Neon Racing Manager',tag:'BUILD · TUNE · RACE',desc:'Build a racing team, upgrade your car and take on increasingly difficult circuits.',icon:'🏁'}
-  };
-  const gameKey={tycoon:'tycoon',dungeon:'debug',space:'packet',racing:'logic'};
-  const stateFor=id=>state.games[gameKey[id]];
-  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const number=n=>Math.floor(n).toLocaleString('en-GB');
-  function settings(id){const s=window.byteGameSettings?.[id]||{};return {subject:SUBJECTS.some(x=>x.id===s.subject)?s.subject:'binary',year:YEARS.includes(+s.year)?+s.year:7}}
-  function saveSettings(id,field,value){window.byteGameSettings=window.byteGameSettings||{};window.byteGameSettings[id]={...settings(id),[field]:value}}
-  function stats(items){return `<div class="arcade-stats">${items.map(([n,v])=>`<div class="arcade-stat"><strong>${esc(v)}</strong><span>${esc(n)}</span></div>`).join('')}</div>`}
-  function card(title,body,cls=''){return `<section class="panel arcade-panel ${cls}"><h2>${title}</h2>${body}</section>`}
-  function linkGames(){return `<a class="button" href="#games">← All games</a>`}
-  function gameCard(id){const info=GAME_INFO[id],g=stateFor(id);let detail='';
-    if(id==='tycoon')detail=`£${number(g.cash)} cash · ${g.computers} computers · Level ${g.level}`;
-    if(id==='dungeon')detail=`${g.wins} monsters defeated · Level ${g.level}`;
-    if(id==='space')detail=`${g.wins} rescues · Sector ${g.level}`;
-    if(id==='racing')detail=`${g.wins} races won · League ${g.level}`;
-    return `<article class="panel arcade-card"><div class="arcade-card-icon">${info.icon}</div><p class="eyebrow">${info.tag}</p><h2>${info.title}</h2><p>${info.desc}</p><p class="arcade-progress">${detail}</p><a class="button primary" href="#game/${id}">Play now <span aria-hidden="true">→</span></a></article>`;
-  }
-  function gamesPage(){wrap('BYTE ARCADE','Pick your game','Four proper game modes. Every game lets you practise Python, binary or hexadecimal, and choose your year group.',`<div class="arcade-grid">${Object.keys(GAME_INFO).map(gameCard).join('')}</div><p class="muted arcade-footnote">Your game progress is saved with your BYTE progress on this device.</p>`)}
-  function currentQuestion(id){const s=settings(id),key=id+'Question',cached=window[key];if(cached&&cached.subject===s.subject&&cached.year===s.year)return cached;const subject=window.BYTE_SUBJECTS.find(x=>x.id===s.subject);let bank=window.BYTE_BUILD_BANK(subject).filter(q=>q.year===s.year);if(!bank.length)bank=window.BYTE_BUILD_BANK(subject).filter(q=>q.year===7);const q=bank[Math.floor(Math.random()*bank.length)];window[key]=q;return q}
-  function questionPanel(id,message=''){const s=settings(id),q=currentQuestion(id);return `<section class="panel arcade-question"><div class="arcade-question-top"><span class="eyebrow">CHALLENGE · ${esc(SUBJECTS.find(x=>x.id===s.subject).name.toUpperCase())}</span><span class="tag">YEAR ${s.year}</span></div><h2>${esc(q.prompt)}</h2><label for="arcadeAnswer">Your answer</label><input id="arcadeAnswer" autocomplete="off" spellcheck="false" placeholder="Type your answer…"><div class="button-row"><button class="button primary" data-arcade="answer">Submit answer</button><button class="button" data-arcade="skip">Skip question</button></div><div class="result-box" id="arcadeFeedback" aria-live="polite">${message||'Get it right to earn rewards and make progress.'}</div></section>`}
-  function controls(id){const s=settings(id);return `<div class="arcade-controls"><div class="field"><label for="arcadeSubject">Question subject</label><select id="arcadeSubject" data-arcade-setting="subject">${SUBJECTS.map(x=>`<option value="${x.id}" ${s.subject===x.id?'selected':''}>${x.name}</option>`).join('')}</select></div><div class="field"><label for="arcadeYear">Year group</label><select id="arcadeYear" data-arcade-setting="year">${YEARS.map(y=>`<option value="${y}" ${s.year===y?'selected':''}>Year ${y}</option>`).join('')}</select></div></div>`}
-  function page(id,title,subtitle,content){wrap('BYTE ARCADE',title,subtitle,`${linkGames()}${content}`)}
-  function tycoonPage(message=''){
-    const g=state.games.tycoon,income=g.computers*3+g.servers*12+g.staff*5+g.research*2;
-    page('tycoon','BYTE City Tycoon','Turn a tiny computer shop into the biggest tech business in town.',`${controls('tycoon')}${stats([['Cash',`£${number(g.cash)}`],['Income / minute',`£${number(income)}`],['Computers',g.computers],['Level',g.level]])}<div class="tycoon-scene"><div class="tycoon-skyline">🏢　🏬　🏙️　🏢　🏦</div><div class="tycoon-shop"><span>🖥️</span><div><strong>BYTE COMPUTERS</strong><small>Your tech empire starts here</small></div><span>💻</span></div><div class="tycoon-street">🚶　🚲　🚗　🚶　🚕</div></div><div class="arcade-two-col">${card('Grow your business',`<p>Buy equipment and staff to increase your passive income.</p><div class="upgrade-row"><div><strong>Workstation</strong><small>+£3/min income</small></div><b>£${number(50+g.computers*35)}</b><button class="button small" data-arcade="buyComputer">Buy</button></div><div class="upgrade-row"><div><strong>Server rack</strong><small>+£12/min income</small></div><b>£${number(180+g.servers*100)}</b><button class="button small" data-arcade="buyServer">Buy</button></div><div class="upgrade-row"><div><strong>Staff member</strong><small>+£5/min income</small></div><b>£${number(120+g.staff*75)}</b><button class="button small" data-arcade="hire">Hire</button></div><div class="upgrade-row"><div><strong>Research lab</strong><small>+£2/min and unlocks levels</small></div><b>£${number(250+g.research*150)}</b><button class="button small" data-arcade="research">Build</button></div><button class="button primary" data-arcade="collect">Collect business income</button>`)}${card('Customer challenge',`<p>Customers bring tricky questions. Solve one to earn a cash bonus.</p><p class="arcade-reward">Correct answer: +£${25+g.level*10} and +10 XP</p>${questionPanel('tycoon',message)}`)}</div>`)
-  }
-  function dungeonPage(message=''){
-    const g=state.games.debug,level=g.level,hp=Math.max(1,100-(g.wins%5)*12),monster=['Cave slime','Binary bat','Hex golem','Python wyrm'][(level-1)%4];
-    page('dungeon','Dungeon of Logic','Defeat monsters, find treasure and descend deeper into the dungeon.',`${controls('dungeon')}${stats([['Monsters defeated',g.wins],['Dungeon floor',level],['Best streak',g.best]])}<div class="dungeon-arena"><div class="dungeon-hero"><span>🧙</span><strong>YOU</strong><small>Logic adventurer</small></div><div class="dungeon-vs">VS</div><div class="dungeon-monster"><span>${['🟢','🦇','🗿','🐉'][(level-1)%4]}</span><strong>${monster}</strong><small>Floor ${level}</small></div></div><div class="health-track"><span style="width:${hp}%"></span></div><p class="muted">Monster health · ${hp}%</p>${card('Battle challenge',`<p>Answer correctly to land a hit and collect gold. Wrong answers let the monster strike back.</p>${questionPanel('dungeon',message)}`)}`)
-  }
-  function spacePage(message=''){
-    const g=state.games.packet,sector=g.level,progress=(g.wins%5)*20;
-    page('space','Galactic Rescue','Pilot your ship through dangerous sectors and bring stranded crews home.',`${controls('space')}${stats([['Crews rescued',g.wins],['Sector',sector],['Ship upgrades',g.rotations.length]])}<div class="space-scene"><div class="space-stars">✦　·　　 ✧　　·　✦　　 ·</div><div class="space-planet">🪐</div><div class="space-ship">🚀</div><div class="space-crew">🧑‍🚀　🧑‍🚀</div><div class="space-sector">SECTOR ${String(sector).padStart(2,'0')} · RESCUE PROGRESS ${progress}%</div></div><div class="arcade-two-col">${card('Ship systems',`<div class="upgrade-row"><div><strong>Engine boost</strong><small>Faster sector travel</small></div><button class="button small" data-arcade="engine">Upgrade</button></div><div class="upgrade-row"><div><strong>Shield module</strong><small>Protect your crew</small></div><button class="button small" data-arcade="shield">Upgrade</button></div><p class="muted">Upgrades: ${g.rotations.length} · Each successful rescue earns a module.</p>`)}${card('Rescue mission',`<p>Repair your ship systems by solving a computer science challenge.</p>${questionPanel('space',message)}`)}</div>`)
-  }
-  function racingPage(message=''){
-    const g=state.games.logic,league=g.level,carSpeed=1+Math.floor(g.wins/3),handling=1+(g.wins%4);
-    page('racing','Neon Racing Manager','Build your team, tune your car and win your way through the racing leagues.',`${controls('racing')}${stats([['Races won',g.wins],['League',league],['Car rating',`${carSpeed*10+handling*5} OVR`]])}<div class="race-scene"><div class="race-lights">🔴　🟡　🟢</div><div class="race-car">🏎️💨</div><div class="race-track"></div><div class="race-label">NEON CIRCUIT · ${['ROOKIE','AMATEUR','PRO','ELITE','LEGEND'][(league-1)%5]}</div></div><div class="arcade-two-col">${card('Garage',`<div class="upgrade-row"><div><strong>Engine tune</strong><small>Improve top speed</small></div><button class="button small" data-arcade="engine">Tune</button></div><div class="upgrade-row"><div><strong>Tyre setup</strong><small>Improve cornering</small></div><button class="button small" data-arcade="tyres">Upgrade</button></div><div class="upgrade-row"><div><strong>Hire race engineer</strong><small>Improve race strategy</small></div><button class="button small" data-arcade="engineer">Hire</button></div>`)}${card('Race weekend',`<p>Get the team ready with a quick-fire challenge. Correct answers earn a performance boost.</p>${questionPanel('racing',message)}<button class="button primary" data-arcade="race">Start race</button><div class="result-box" id="raceResult" aria-live="polite">Win races to climb the leagues.</div>`)}</div>`)
-  }
-  function gamePage(id){if(id==='tycoon')return tycoonPage();if(id==='dungeon')return dungeonPage();if(id==='space')return spacePage();if(id==='racing')return racingPage();gamesPage()}
-  function nextQuestion(id){delete window[id+'Question'];return currentQuestion(id)}
-  function recordCorrect(id){const g=stateFor(id);if(id==='tycoon'){const reward=25+g.level*10;g.cash+=reward;g.best=Math.max(g.best,g.cash);g.level=Math.max(1,1+Math.floor((g.computers+g.servers+g.staff+g.research)/3));}
-    else {g.wins++;g.best=Math.max(g.best,g.wins);g.level=Math.max(1,1+Math.floor(g.wins/5));if(id==='space')g.rotations=(g.rotations||[]).concat([g.wins%4]).slice(-12)}
-    state.xp+=10;persist();nextQuestion(id);
-  }
-  function answer(id){const q=currentQuestion(id),input=document.querySelector('#arcadeAnswer'),given=(input?.value||'').trim().replace(/\s+/g,' ').toLowerCase();if(!given)return gamePageWithMessage(id,'Enter an answer first.');const expected=String(q.answer).trim().replace(/\s+/g,' ').toLowerCase();if(given===expected){recordCorrect(id);return gamePageWithMessage(id,`Correct! ${q.explanation} You earned a reward and 10 XP.`)}return gamePageWithMessage(id,`Not quite. ${q.explanation} Try again, or skip this challenge.`)}
-  function gamePageWithMessage(id,message){if(id==='tycoon')return tycoonPage(message);if(id==='dungeon')return dungeonPage(message);if(id==='space')return spacePage(message);return racingPage(message)}
-  function skip(id){nextQuestion(id);gamePageWithMessage(id,'A fresh challenge is ready.')}
-  function spendTycoon(field,cost,amount=1){const g=state.games.tycoon;if(g.cash<cost)return tycoonPage('Not enough cash yet. Complete a customer challenge or collect your income.');g.cash-=cost;g[field]+=amount;g.level=Math.max(1,1+Math.floor((g.computers+g.servers+g.staff+g.research)/3));persist();tycoonPage('Purchase complete. Your business is growing.')}
-  function action(id,act){const g=stateFor(id);
-    if(act==='answer')return answer(id);if(act==='skip')return skip(id);
-    if(id==='tycoon'){
-      if(act==='buyComputer')return spendTycoon('computers',50+g.computers*35);
-      if(act==='buyServer')return spendTycoon('servers',180+g.servers*100);
-      if(act==='hire')return spendTycoon('staff',120+g.staff*75);
-      if(act==='research')return spendTycoon('research',250+g.research*150);
-      if(act==='collect'){const income=(g.computers*3+g.servers*12+g.staff*5+g.research*2)*5;g.cash+=income;persist();return tycoonPage(`Collected £${number(income)} from your business.`)}
-    }
-    if(id==='dungeon'&&act==='answer')return answer(id);
-    if(id==='space'&&(act==='engine'||act==='shield')){g.rotations=(g.rotations||[]).concat([act==='engine'?1:2]).slice(-12);persist();return spacePage(`${act==='engine'?'Engine':'Shield'} module installed.`)}
-    if(id==='racing'&&(act==='engine'||act==='tyres'||act==='engineer')){g.best=Math.min(1000000,g.best+1);persist();return racingPage(`${act==='engine'?'Engine tuned':act==='tyres'?'Tyres upgraded':'Race engineer hired'}. Ready to race.`)}
-    if(id==='racing'&&act==='race'){const score=(g.wins+g.best+Math.floor(Math.random()*5))%4;if(score>=1){g.wins++;g.level=Math.max(g.level,1+Math.floor(g.wins/4));state.xp+=20;persist();return racingPage(`🏆 You won the race! ${score===3?'A perfect drive!':'Great driving.'} +20 XP.`)}return racingPage('You finished outside the podium. Upgrade your car and try again.')}
-  }
-  document.addEventListener('change',e=>{const field=e.target.dataset.arcadeSetting;if(!field)return;const id=location.hash.slice(1).split('/')[1];if(!GAME_INFO[id])return;saveSettings(id,field,field==='year'?+e.target.value:e.target.value);delete window[id+'Question'];gamePage(id)});
-  document.addEventListener('click',e=>{const el=e.target.closest('[data-arcade]');if(!el)return;const id=location.hash.slice(1).split('/')[1];if(!GAME_INFO[id])return;action(id,el.dataset.arcade)});
-  window.gamesPage=gamesPage;window.gamePage=gamePage;
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const num=n=>Math.floor(n).toLocaleString('en-GB');
+ const info={
+  tycoon:{title:'BYTE City Tycoon',tag:'BUILD A TECH BUSINESS',desc:'Serve customers, earn money and invest in equipment to grow your own computer shop.'},
+  dungeon:{title:'Dungeon of Logic',tag:'TURN-BASED DUNGEON',desc:'Choose your moves carefully. Attack, defend and heal to survive increasingly difficult monsters.'},
+  space:{title:'Galactic Rescue',tag:'GRID EXPLORATION',desc:'Navigate the sector, collect energy and reach the stranded crew before your fuel runs out.'},
+  racing:{title:'Neon Circuit',tag:'ARCADE RACING',desc:'Steer between lanes, dodge barriers and survive as the track gets faster.'}
+ };
+ const key={tycoon:'tycoon',dungeon:'debug',space:'packet',racing:'logic'};
+ const session=window.byteArcade||(window.byteArcade={});
+ const get=id=>state.games[key[id]];
+ const save=()=>persist();
+ const btn=(label,action,cls='button')=>`<button type="button" class="${cls}" data-arcade="${action}">${label}</button>`;
+ const stats=items=>`<div class="arcade-stats">${items.map(([k,v])=>`<div class="arcade-stat"><strong>${esc(v)}</strong><span>${esc(k)}</span></div>`).join('')}</div>`;
+ const panel=(title,body)=>`<section class="panel arcade-panel"><h2>${title}</h2>${body}</section>`;
+ const back='<a class="button" href="#games">← All games</a>';
+ function frame(id,title,desc,body){wrap('BYTE ARCADE',title,desc,`${back}<div class="arcade-game" data-game="${id}">${body}</div>`)}
+ function gamesPage(){
+  wrap('BYTE ARCADE','Choose a game','Four playable mini-games. Each has real controls, rules and progress saved with your BYTE profile.',`<div class="arcade-grid">${Object.entries(info).map(([id,x])=>`<article class="panel arcade-card"><div class="arcade-symbol arcade-symbol-${id}" aria-hidden="true"><span></span></div><p class="eyebrow">${x.tag}</p><h2>${x.title}</h2><p>${x.desc}</p><p class="arcade-progress">${id==='tycoon'?'£'+num(get(id).cash)+' cash':id==='dungeon'?get(id).wins+' victories':id==='space'?get(id).wins+' crews rescued':get(id).wins+' races won'}</p><a class="button primary" href="#game/${id}">Play game →</a></article>`).join('')}</div><p class="muted arcade-footnote">Progress is saved automatically. Game sessions reset when you leave a game.</p>`);
+ }
+ function tycoonPage(message=''){
+  const g=get('tycoon'),income=g.computers*3+g.servers*12+g.staff*5+g.research*2;
+  const costs=[50+g.computers*35,180+g.servers*100,120+g.staff*75,250+g.research*150];
+  frame('tycoon',info.tycoon.title,info.tycoon.desc,`${stats([['Cash','£'+num(g.cash)],['Income per collection','£'+num(income*5)],['Workstations',g.computers],['Business level',g.level]])}
+   <div class="tycoon-office"><div class="office-header"><span>BYTE COMPUTERS</span><span>OPEN FOR BUSINESS</span></div><div class="office-floor"><div class="office-counter"><i></i><b>REPAIR & SUPPORT</b></div><div class="office-monitor"><i></i><span>BYTE OS</span></div><div class="office-chair"></div></div><div class="office-status">CUSTOMER SERVICE DESK <span>● ONLINE</span></div></div>
+   <div class="arcade-two-col">${panel('Run the shop',`<p>Serve customers manually to earn cash. Collect your accumulated business income whenever you like.</p><div class="tycoon-actions">${btn('Serve a customer · +£15','serve','button primary')}${btn('Collect income','collect','button')}</div><p class="muted">Current income rate: £${num(income)} per collection.</p><div class="upgrade-row"><div><strong>Workstation</strong><small>+£3 income per collection</small></div><b>£${num(costs[0])}</b>${btn('Buy','computer','button small')}</div><div class="upgrade-row"><div><strong>Server rack</strong><small>+£12 income per collection</small></div><b>£${num(costs[1])}</b>${btn('Buy','server','button small')}</div><div class="upgrade-row"><div><strong>Staff member</strong><small>+£5 income per collection</small></div><b>£${num(costs[2])}</b>${btn('Hire','staff','button small')}</div><div class="upgrade-row"><div><strong>Research lab</strong><small>+£2 income per collection</small></div><b>£${num(costs[3])}</b>${btn('Build','research','button small')}</div>`)}${panel('Business milestones',`<p>Reach each milestone to level up your business.</p><div class="milestone-track"><span style="width:${Math.min(100,(g.computers+g.servers+g.staff+g.research)%12/12*100)}%"></span></div><p>${g.computers+g.servers+g.staff+g.research} total upgrades · ${g.level} business level</p><p class="arcade-reward">Best cash balance: £${num(g.best)}</p>`)}</div><div class="result-box" id="arcadeFeedback" aria-live="polite">${esc(message||'Tip: buy servers for the biggest income boost.')}</div>`);
+ }
+ const monsters=[['Cave slime',42,8],['Binary bat',58,11],['Hex golem',76,14],['Python wyrm',98,17]];
+ function newDungeon(){const g=get('dungeon');return {hp:100,maxHp:100,monsterHp:monsters[Math.min(3,Math.floor(g.wins/3))][1],potions:3,guard:false,turn:1,log:'A monster blocks your path. Choose your move.',monster:monsters[Math.min(3,Math.floor(g.wins/3))]}}
+ function dungeonPage(message=''){
+  const g=get('dungeon'),d=session.dungeon||(session.dungeon=newDungeon()),m=d.monster;
+  frame('dungeon',info.dungeon.title,info.dungeon.desc,`${stats([['Victories',g.wins],['Dungeon floor',g.level],['Health',d.hp+'/'+d.maxHp],['Potions',d.potions]])}
+   <div class="dungeon-arena-real"><div class="dungeon-combatant"><div class="combat-avatar hero-avatar"><span>PLAYER</span></div><strong>BYTE ADVENTURER</strong><div class="health-track"><span style="width:${d.hp/d.maxHp*100}%"></span></div><small>${d.hp} / ${d.maxHp} HP</small></div><div class="combat-vs">VS</div><div class="dungeon-combatant"><div class="combat-avatar monster-avatar"><span>${esc(m[0].toUpperCase())}</span></div><strong>${esc(m[0])}</strong><div class="health-track monster-health"><span style="width:${Math.max(0,d.monsterHp/m[1]*100)}%"></span></div><small>${Math.max(0,d.monsterHp)} / ${m[1]} HP</small></div></div>
+   ${panel('Your turn',`<p>Choose one action. The monster attacks after your move unless it is defeated.</p><div class="dungeon-actions">${btn('Attack · deal 18 damage','attack','button primary')}${btn('Heavy strike · deal 30 damage','heavy','button')}${btn('Defend · reduce next hit','defend','button')}${btn('Use potion · restore 30 HP','heal','button')}</div><div class="result-box" id="arcadeFeedback" aria-live="polite">${esc(message||d.log)}</div>`)}
+   <div class="button-row">${btn('Restart battle','restartDungeon','button small')}${btn('Retreat to arcade','retreat','button small')}</div>`);
+ }
+ function newSpace(){
+  const grid=Array.from({length:7},()=>Array(7).fill(''));
+  let obstacles=0;while(obstacles<9){const x=1+Math.floor(Math.random()*5),y=Math.floor(Math.random()*6);if((x===0&&y===0)||(x===6&&y===6)||grid[y][x])continue;grid[y][x]='rock';obstacles++}
+  let ex,ey;do{ex=Math.floor(Math.random()*7);ey=Math.floor(Math.random()*7)}while(grid[ey][ex]||ex===0&&ey===0);
+  grid[ey][ex]='energy';let cx,cy;do{cx=Math.floor(Math.random()*7);cy=Math.floor(Math.random()*7)}while(grid[cy][cx]||cx===0&&cy===0||cx===ex&&cy===ey);
+  grid[cy][cx]='crew';return {x:0,y:0,fuel:28,score:0,grid,crew:false,log:'Find the crew. Collect energy to refill your fuel.'};
+ }
+ function spacePage(message=''){
+  const g=get('space'),p=session.space||(session.space=newSpace());
+  const cells=p.grid.map((row,y)=>row.map((v,x)=>{const here=x===p.x&&y===p.y;const label=here?'YOU':v==='rock'?'ASTEROID':v==='energy'?'ENERGY':v==='crew'?'CREW':'·';return `<div class="space-cell ${here?'is-player':''} ${v||''}" aria-label="${label}">${label}</div>`}).join('')).join('');
+  frame('space',info.space.title,info.space.desc,`${stats([['Rescues',g.wins],['Sector',g.level],['Fuel',p.fuel],['Energy collected',p.score]])}
+   ${panel('Rescue sector',`<p>Move with the arrow keys or the controls below. Avoid asteroids. Collect energy cells to refuel, then reach the crew.</p><div class="space-grid" role="grid" aria-label="Space sector map">${cells}</div><div class="space-controls"><span></span>${btn('↑','move:0:-1','button')}${btn('Refuel','refuel','button small')} ${btn('←','move:-1:0','button')}${btn('↓','move:0:1','button')}${btn('→','move:1:0','button')}</div><div class="result-box" id="arcadeFeedback" aria-live="polite">${esc(message||p.log)}</div><div class="button-row">${btn('New sector','newSpace','button small')}${btn('Return to arcade','retreat','button small')}</div>`)}
+  `);
+ }
+ function newRace(){return {lane:1,turn:0,distance:0,score:0,crashes:0,over:false,obstacles:[],log:'Use left and right to change lanes. Accelerate to cover distance.'}}
+ function racingPage(message=''){
+  const g=get('racing'),r=session.racing||(session.racing=newRace()),lanes=[0,1,2].map(l=>`<div class="race-lane">${r.obstacles.filter(o=>o.lane===l&&o.turn>=r.turn-2).map(o=>`<span class="race-obstacle" style="--ahead:${Math.max(0,3-(o.turn-r.turn))*24}%">BARRIER</span>`).join('')}${r.lane===l?'<span class="race-player">BYTE</span>':''}</div>`).join('');
+  frame('racing',info.racing.title,info.racing.desc,`${stats([['Best distance',g.best+' m'],['Races completed',g.wins],['Distance',r.distance+' m'],['Crashes',r.crashes]])}
+   ${panel('Circuit',`<div class="race-hud"><span>NEON CIRCUIT</span><span>SECTOR ${Math.floor(r.distance/100)+1}</span></div><div class="race-track-real">${lanes}</div><p>Steer to an empty lane. Accelerate to move forward. Barriers appear ahead.</p><div class="race-actions">${btn('← Left','lane:-1','button')}${btn('Accelerate','accelerate','button primary')}${btn('Right →','lane:1','button')}</div><div class="result-box" id="arcadeFeedback" aria-live="polite">${esc(message||r.log)}</div><div class="button-row">${btn('Restart race','restartRace','button small')}${btn('Return to arcade','retreat','button small')}</div>`)}
+  `);
+ }
+ function gamePage(id){if(id==='tycoon')return tycoonPage();if(id==='dungeon')return dungeonPage();if(id==='space')return spacePage();if(id==='racing')return racingPage();gamesPage()}
+ function spend(cost){const g=get('tycoon');if(g.cash<cost)return false;g.cash-=cost;return true}
+ function tycoonAction(act){
+  const g=get('tycoon'),costs={computer:50+g.computers*35,server:180+g.servers*100,staff:120+g.staff*75,research:250+g.research*150};
+  if(act==='serve'){g.cash+=15;g.best=Math.max(g.best,g.cash);save();return tycoonPage('Customer served. +£15.')}
+  if(act==='collect'){const income=(g.computers*3+g.servers*12+g.staff*5+g.research*2)*5;g.cash+=income;g.best=Math.max(g.best,g.cash);g.lastAt=Date.now();save();return tycoonPage('Collected £'+num(income)+'.')}
+  const field={computer:'computers',server:'servers',staff:'staff',research:'research'}[act];if(!field)return;
+  if(!spend(costs[act]))return tycoonPage('Not enough cash. Serve customers or collect income first.');
+  g[field]++;g.level=Math.min(100,1+Math.floor((g.computers+g.servers+g.staff+g.research)/3));g.best=Math.max(g.best,g.cash);save();tycoonPage('Purchase complete. Your shop is more productive.');
+ }
+ function dungeonAction(act){
+  const d=session.dungeon||(session.dungeon=newDungeon()),g=get('dungeon');if(d.hp<=0||d.monsterHp<=0)return;
+  let damage=0,log='';
+  if(act==='attack'){damage=18;log='You strike the monster for 18 damage.'}
+  else if(act==='heavy'){damage=30;log='Heavy strike! You deal 30 damage.'}
+  else if(act==='defend'){d.guard=true;log='You brace for the next attack.'}
+  else if(act==='heal'){if(!d.potions)return dungeonPage('No potions remain.');if(d.hp===d.maxHp)return dungeonPage('Your health is already full.');d.potions--;d.hp=Math.min(d.maxHp,d.hp+30);log='Potion used. You restored 30 health.'}
+  d.monsterHp=Math.max(0,d.monsterHp-damage);
+  if(d.monsterHp<=0){g.wins++;g.level=Math.min(100,1+Math.floor(g.wins/3));g.best=Math.max(g.best,g.wins);state.xp+=15;save();session.dungeon=newDungeon();return dungeonPage('Victory! You defeated '+d.monster[0]+'. A tougher monster approaches.')}
+  const incoming=d.monster[2];const actual=d.guard?Math.ceil(incoming*.25):incoming;d.hp=Math.max(0,d.hp-actual);d.guard=false;d.turn++;d.log=log+' '+d.monster[0]+' hits you for '+actual+' damage.';
+  if(d.hp<=0){d.log+=' You were defeated. Restart the battle to try again.';return dungeonPage(d.log)}
+  return dungeonPage(d.log);
+ }
+ function moveSpace(dx,dy){
+  const p=session.space||(session.space=newSpace());if(p.crew||p.fuel<=0)return spacePage('The mission has ended. Start a new sector.');
+  const x=p.x+dx,y=p.y+dy;if(x<0||x>6||y<0||y>6)return spacePage('You cannot leave the sector grid.');
+  if(p.grid[y][x]==='rock')return spacePage('An asteroid blocks that route. Try another direction.');
+  p.x=x;p.y=y;p.fuel--;let cell=p.grid[y][x],message='Sector scanned. Keep moving.';
+  if(cell==='energy'){p.fuel=Math.min(35,p.fuel+9);p.score++;p.grid[y][x]='';message='Energy cell collected. Fuel restored.'}
+  if(cell==='crew'){p.crew=true;const g=get('space');g.wins++;g.level=Math.min(100,1+Math.floor(g.wins/3));g.best=Math.max(g.best,g.wins);state.xp+=15;save();message='Crew rescued! Mission complete.'}
+  if(p.fuel===0&&!p.crew)message='Out of fuel. Start a new sector to try again.';
+  p.log=message;return spacePage(message);
+ }
+ function raceAction(act){
+  const r=session.racing||(session.racing=newRace()),g=get('racing');if(r.over)return racingPage('Race over. Restart to try again.');
+  if(act.startsWith('lane:')){r.lane=Math.max(0,Math.min(2,r.lane+Number(act.split(':')[1])));r.log='Lane changed.';return racingPage(r.log)}
+  if(act!=='accelerate')return;
+  r.turn++;r.distance+=10;r.score+=1;
+  const obstacle={turn:r.turn+1,lane:Math.floor(Math.random()*3)};r.obstacles.push(obstacle);
+  const hit=r.obstacles.some(o=>o.turn===r.turn&&o.lane===r.lane);
+  if(hit){r.crashes++;r.over=true;g.wins++;g.best=Math.max(g.best,r.distance);save();return racingPage('Crash! You hit a barrier at '+r.distance+' metres. Restart for another run.')}
+  r.obstacles=r.obstacles.filter(o=>o.turn>=r.turn-1);r.log='Clear! '+r.distance+' metres covered.';g.best=Math.max(g.best,r.distance);save();return racingPage(r.log);
+ }
+ function action(act){
+  if(act==='retreat'){location.hash='#games';return}
+  if(act==='restartDungeon'){session.dungeon=newDungeon();return dungeonPage('New battle started.')}
+  if(act==='newSpace'){session.space=newSpace();return spacePage()}
+  if(act==='restartRace'){session.racing=newRace();return racingPage('New race started.')}
+  if(location.hash.startsWith('#game/tycoon'))return tycoonAction(act);
+  if(location.hash.startsWith('#game/dungeon'))return dungeonAction(act);
+  if(location.hash.startsWith('#game/space')){if(act.startsWith('move:')){const [,dx,dy]=act.split(':').map(Number);return moveSpace(dx,dy)}if(act==='refuel'){const p=session.space||(session.space=newSpace());return spacePage('Energy cells are collected by moving onto them.')}} 
+  if(location.hash.startsWith('#game/racing'))return raceAction(act);
+ }
+ document.addEventListener('click',e=>{const el=e.target.closest('[data-arcade]');if(el)action(el.dataset.arcade)});
+ document.addEventListener('keydown',e=>{if(!location.hash.startsWith('#game/space'))return;const keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(keys[e.key]){e.preventDefault();moveSpace(...keys[e.key])}});
+ window.gamesPage=gamesPage;window.gamePage=gamePage;
 })();
