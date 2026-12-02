@@ -412,84 +412,16 @@ test('wrong answers cannot exhaust attempts or lock practice questions',()=>{
 });
 
 
-test('BYTE arcade exposes four rebuilt binary-first games and preserves the existing routes',()=>{
+test('BYTE arcade provides four distinct upgrade-driven games',()=>{
  const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
- for(const title of ['Overflow','Carry Chain','Shift Sprint','Bit Heist'])assert.ok(games.includes(title),title);
- for(const id of ['tycoon','blaster','defence','dungeon'])assert.ok(games.includes(id),id);
- assert.match(games,/window\.gamesPage=home/);
- assert.match(games,/window\.gamePage=id/);
- assert.match(games,/window\.BYTE_ARCADE_TESTS/);
+ for(const title of ['Binary Factory','Byte Farm','Logic Defence','Shift Space'])assert.ok(games.includes(title),title);
+ for(const action of ['data-produce','data-deliver','data-plant','data-harvest','data-wave','data-pulse','data-mine','data-sell'])assert.ok(games.includes(action),action);
+ assert.match(games,/byte\.arcade\.save\.v3/);
+ assert.match(games,/function upgrade\(i\)/);
+ assert.match(games,/data-home/);
 });
-
-test('arcade binary engine uses bounded year-specific registers and deterministic seeded challenges',()=>{
- const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
- assert.match(games,/7:\{width:4,max:15/);
- assert.match(games,/8:\{width:8,max:255/);
- assert.match(games,/function rng\(seed\)/);
- assert.match(games,/function makeChallenge\(year,topic,random\)/);
- assert.match(games,/const binary=\(n,w\)=>/);
- assert.match(games,/const bits=n=>/);
- assert.match(games,/shiftLeft:\(n,width\)=>\(n\*2\)&/);
- assert.match(games,/shiftRight:n=>Math\.floor\(n\/2\)/);
-});
-
-test('arcade games use direct gameplay actions rather than modal quiz interruptions',()=>{
- const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
- for(const action of ['ofire','ccommit','scross','hunlock'])assert.ok(games.includes(action),action);
- assert.match(games,/function fireOverflow\(\)/);
- assert.match(games,/function commitCarry\(\)/);
- assert.match(games,/function crossGate\(\)/);
- assert.match(games,/function unlockHeist\(\)/);
- assert.doesNotMatch(games,/arcadeQuestionModal|function ask\(/);
-});
-
-test('arcade input, lifecycle, activity and personal-best persistence are wired',()=>{
- const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
- assert.match(games,/addEventListener\('click'/);
- assert.match(games,/addEventListener\('keydown'/);
- assert.match(games,/addEventListener\('visibilitychange'/);
- assert.match(games,/recordActivity\(5\)/);
- assert.match(games,/persist\(\)/);
- assert.match(games,/byte\.arcade\.v2/);
- assert.match(games,/function updateBest\(score\)/);
- assert.match(games,/function pause\(\)/);
- assert.match(games,/function finish\(won\)/);
-});
-
-test('arcade stylesheet is scoped and includes responsive game layouts',()=>{
+test('arcade styling provides responsive game boards and upgrade shop',()=>{
  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
- assert.match(css,/\.byte-arcade-v2\s*\{/);
- for(const selector of ['.overflow-field','.adder-columns','.sprint-track','.heist-map','.bit-switch'])assert.ok(css.includes(selector),selector);
- assert.match(css,/@media\(max-width:720px\)[\s\S]*?\.byte-arcade-v2/);
-});
-
-
-test('arcade binary arithmetic and seeded challenges are correct and bounded',()=>{
- const source=fs.readFileSync(path.join(root,'games.js'),'utf8');
- const context={
-  window:{BYTE_BUILD_BANK:()=>[] ,addEventListener:()=>{}},
-  document:{addEventListener:()=>{},hidden:false},
-  localStorage:{getItem:()=>null,setItem:()=>{}},
-  location:{hash:'#games'},
-  requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},
-  Math,Date,Number,JSON,console
- };
- vm.createContext(context);
- vm.runInContext(source,context);
- const api=context.window.BYTE_ARCADE_TESTS;
- assert.equal(api.binary(13,4),'1101');
- assert.equal(api.fromBinary('1101'),13);
- assert.ok(Number.isNaN(api.fromBinary('1201')));
- assert.equal(api.shiftLeft(9,4),2);
- assert.equal(api.shiftRight(9),4);
- assert.equal(api.validateAddition(7,8,4,15),true);
- assert.equal(api.validateAddition(7,8,4,14),false);
- for(const year of [7,8,9,10,11]){
-  const a=api.createChallenge(year,'binary',12345);
-  const b=api.createChallenge(year,'binary',12345);
-  assert.equal(a.a,b.a);
-  assert.equal(a.b,b.b);
-  assert.ok(a.a>=0&&a.a<=api.yearConfig[year].max);
-  assert.ok(a.b>=0&&a.b<=api.yearConfig[year].max-a.a);
- }
+ for(const selector of ['.arcade-play-layout','.factory-line','.farm-grid','.defence-board','.space-field','.arcade-upgrade'])assert.ok(css.includes(selector),selector);
+ assert.match(css,/@media\(max-width:760px\)/);
 });
