@@ -41,4 +41,4 @@ if(b.dataset.mine!==undefined&&active==='space'){const gain=1+s.up[0]+(Math.rand
 if(b.hasAttribute('data-sell')&&active==='space'){if(!s.ore){feedback('Your cargo hold is empty.');return}const earned=s.ore*(12+s.sector*8);s.cash+=earned;s.ore=0;s.level=Math.max(s.level,1+Math.floor(s.cash/500));save();space();feedback('Cargo sold for '+money(earned)+'.')}
 if(b.hasAttribute('data-sector')&&active==='space'){const cost=150*s.sector;if(s.cash<cost){feedback('Not enough credits to reach the next sector.');return}s.cash-=cost;s.sector++;s.level++;save();space();feedback('New sector reached! Asteroids are more valuable.')}
 });
-function boot(){home()}window.gamesPage=boot;window.gamePage=boot;})();
+function boot(){home()}window.BYTE_ARCADE_HOME=boot;window.gamesPage=boot;window.gamePage=boot;})();
