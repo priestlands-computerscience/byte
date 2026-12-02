@@ -556,3 +556,96 @@ body.dark-mode .search-control input[type=search]{background:transparent!importa
 .arcade-finish{padding:28px;text-align:center}
 @media(max-width:720px){.arcade-grid{grid-template-columns:1fr}.tycoon-layout,.defence-layout,.dungeon-wrap{grid-template-columns:1fr}.arcade-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.dungeon-info{order:-1}}
 @media(max-width:460px){.arcade-config{grid-template-columns:1fr}.arcade-choices{grid-template-columns:1fr}.arcade-topline{align-items:flex-start;flex-direction:column}.defence-board{gap:4px;padding:7px}.defence-cell{height:44px}.dungeon-map{gap:2px;padding:7px}}
+
+
+/* BYTE Arcade v2: scoped styling for the rebuilt games */
+.byte-arcade-v2{display:grid;gap:18px;margin-top:22px;min-width:0}
+.byte-arcade-v2 .arcade-config{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px}
+.byte-arcade-v2 .arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.byte-arcade-v2 .arcade-card{display:flex;flex-direction:column;gap:10px;padding:18px;min-width:0}
+.byte-arcade-v2 .arcade-card h2{margin:0;font-size:20px}
+.byte-arcade-v2 .arcade-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.byte-arcade-v2 .arcade-card .button{margin-top:auto;align-self:flex-start}
+.byte-arcade-v2 .arcade-game-mark{display:grid;place-items:center;min-height:100px;border-radius:9px;background:linear-gradient(135deg,#153d53,#101a2b);color:#a2eaff;font:800 23px 'DM Mono',monospace;letter-spacing:.08em}
+.byte-arcade-v2 .mark-blaster{background:linear-gradient(135deg,#58401c,#211b12);color:#ffe0a0}
+.byte-arcade-v2 .mark-defence{background:linear-gradient(135deg,#194b3d,#10261f);color:#a9f3c8}
+.byte-arcade-v2 .mark-dungeon{background:linear-gradient(135deg,#3d285d,#15142b);color:#ddc7ff}
+.byte-arcade-v2 .arcade-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font:700 11px 'DM Mono',monospace;letter-spacing:.08em}
+.byte-arcade-v2 .arcade-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.byte-arcade-v2 .arcade-hud>div{min-width:0;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.byte-arcade-v2 .arcade-hud strong{display:block;font:700 22px 'DM Mono',monospace}
+.byte-arcade-v2 .arcade-hud span{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.byte-arcade-v2 .arcade-stage{min-width:0}
+.byte-arcade-v2 .arcade-message{min-height:22px;margin:0;color:var(--muted);font-size:13px}
+.byte-arcade-v2 .arcade-controls{display:flex;flex-wrap:wrap;gap:8px}
+.byte-arcade-v2 .arcade-finish{padding:30px;text-align:center}
+.byte-arcade-v2 .arcade-finish h2{margin:5px 0 12px}
+.byte-arcade-v2 .arcade-result-score{font:800 48px 'DM Mono',monospace;color:var(--accent)}
+.byte-arcade-v2 .arcade-card-meta{font-size:12px;color:var(--muted)}
+.byte-arcade-v2 .overflow-panel,.byte-arcade-v2 .carry-panel,.byte-arcade-v2 .sprint-panel{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.byte-arcade-v2 .overflow-info{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:12px;color:var(--muted);font-size:12px}
+.byte-arcade-v2 .overflow-info strong{color:var(--ink)}
+.byte-arcade-v2 .overflow-field{height:330px;position:relative;overflow:hidden;border:1px solid #385369;border-radius:9px;background:linear-gradient(180deg,#122d40,#071522)}
+.byte-arcade-v2 .overflow-lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr)}
+.byte-arcade-v2 .overflow-lane{position:relative;border-right:1px dashed #456174;background:transparent}
+.byte-arcade-v2 .overflow-lane.selected{background:#1b9ac022;box-shadow:inset 0 0 0 1px #53c8e8}
+.byte-arcade-v2 .lane-label{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);color:#9db6c7;font:700 11px 'DM Mono',monospace}
+.byte-arcade-v2 .overflow-packet{position:absolute;transform:translateX(-50%);display:grid;place-items:center;min-width:48px;min-height:34px;padding:4px 7px;border:1px solid #ff9fa9;border-radius:7px;background:#762d42;color:#fff;font:700 12px 'DM Mono',monospace}
+.byte-arcade-v2 .overflow-cannon{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#8deaff;font-size:28px;text-shadow:0 0 12px #28cfff}
+.byte-arcade-v2 .bit-register{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:12px 0}
+.byte-arcade-v2 .bit-switch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:40px;min-height:52px;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);cursor:pointer}
+.byte-arcade-v2 .bit-switch small{font:10px 'DM Mono',monospace;color:var(--muted)}
+.byte-arcade-v2 .bit-switch b{font:800 18px 'DM Mono',monospace}
+.byte-arcade-v2 .bit-switch.is-on{background:#1c644b;color:#fff;border-color:#58c99b}
+.byte-arcade-v2 .overflow-actions,.byte-arcade-v2 .carry-controls,.byte-arcade-v2 .sprint-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+.byte-arcade-v2 .overflow-panel .muted,.byte-arcade-v2 .carry-panel .muted,.byte-arcade-v2 .sprint-panel .muted{font-size:12px;line-height:1.5}
+.byte-arcade-v2 .carry-order{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.byte-arcade-v2 .carry-order h2{font:700 clamp(18px,3vw,25px) 'DM Mono',monospace;overflow-wrap:anywhere}
+.byte-arcade-v2 .carry-order p{font-size:12px;color:var(--muted)}
+.byte-arcade-v2 .carry-deadline{display:grid;place-items:center;min-width:70px;padding:8px;border-radius:8px;background:var(--soft)}
+.byte-arcade-v2 .carry-deadline b{font:800 26px 'DM Mono',monospace}
+.byte-arcade-v2 .carry-deadline small{font-size:10px;color:var(--muted)}
+.byte-arcade-v2 .adder-columns{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;overflow-x:auto}
+.byte-arcade-v2 .adder-column{display:grid;gap:7px;min-width:62px;padding:8px 5px;border:1px solid var(--line);border-radius:7px;background:var(--soft);text-align:center}
+.byte-arcade-v2 .adder-column.active{border:2px solid var(--accent);background:var(--paper)}
+.byte-arcade-v2 .adder-column small{color:var(--muted);font:10px 'DM Mono',monospace}
+.byte-arcade-v2 .adder-column b{font:700 12px 'DM Mono',monospace}
+.byte-arcade-v2 .adder-column span{font-size:10px;color:var(--muted)}
+.byte-arcade-v2 .adder-choice{min-height:38px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink);font-size:10px;font-weight:700;cursor:pointer}
+.byte-arcade-v2 .adder-choice.chosen{background:#1c644b;color:#fff;border-color:#58c99b}
+.byte-arcade-v2 .carry-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin:12px 0;color:var(--muted);font:11px 'DM Mono',monospace}
+.byte-arcade-v2 .sprint-track{height:290px;position:relative;overflow:hidden;border-radius:9px;background:linear-gradient(180deg,#122e42,#091722);border:1px solid #385369}
+.byte-arcade-v2 .sprint-lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}
+.byte-arcade-v2 .sprint-lane{position:relative;border:0;border-right:1px dashed #4c6879;background:transparent;color:#b7d1df}
+.byte-arcade-v2 .sprint-lane.active{background:#2b9ac522;box-shadow:inset 0 0 0 2px #4dc5e4}
+.byte-arcade-v2 .sprint-lane span{position:absolute;bottom:7px;left:0;right:0;font:10px 'DM Mono',monospace}
+.byte-arcade-v2 .sprint-gate{position:absolute;top:15px;left:50%;transform:translateX(-50%);display:grid;gap:4px;min-width:140px;padding:10px;border:1px solid #f1c66d;border-radius:7px;background:#65451d;color:#fff;text-align:center;font:700 13px 'DM Mono',monospace}
+.byte-arcade-v2 .sprint-gate small{font-size:10px}
+.byte-arcade-v2 .sprint-runner{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);color:#9df0ff;font-size:26px;text-shadow:0 0 12px #36d7ff}
+.byte-arcade-v2 .sprint-register{margin-top:12px;text-align:center}
+.byte-arcade-v2 .sprint-register p{font-size:12px;color:var(--muted)}
+.byte-arcade-v2 .heist-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}
+.byte-arcade-v2 .heist-map{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;padding:10px;border-radius:9px;background:#101b2a}
+.byte-arcade-v2 .heist-tile{display:grid;place-items:center;min-width:0;aspect-ratio:1;border:0;border-radius:4px;background:#263849;color:#e3f1fa;font-size:clamp(8px,1.5vw,14px);font-weight:800;cursor:pointer}
+.byte-arcade-v2 .heist-tile.wall{background:#080e17;cursor:not-allowed}
+.byte-arcade-v2 .heist-tile.lock{background:#795622;color:#ffe19b}
+.byte-arcade-v2 .heist-tile.exit{background:#285e4c;color:#baffd9}
+.byte-arcade-v2 .heist-side{padding:15px;min-width:0}
+.byte-arcade-v2 .heist-side h2{font-size:19px}
+.byte-arcade-v2 .heist-side p{font-size:12px;line-height:1.5;color:var(--muted)}
+.byte-arcade-v2 .heist-value{text-align:center;font:700 17px 'DM Mono',monospace;overflow-wrap:anywhere}
+.byte-arcade-v2 .arcade-wide{width:100%;margin:5px 0}
+@media(max-width:720px){
+ .byte-arcade-v2 .arcade-grid{grid-template-columns:1fr}
+ .byte-arcade-v2 .arcade-config,.byte-arcade-v2 .heist-layout{grid-template-columns:1fr}
+ .byte-arcade-v2 .arcade-hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .byte-arcade-v2 .heist-side{order:-1}
+}
+@media(max-width:460px){
+ .byte-arcade-v2 .arcade-config{grid-template-columns:1fr}
+ .byte-arcade-v2 .arcade-topline{align-items:flex-start;flex-direction:column}
+ .byte-arcade-v2 .bit-switch{min-width:32px;min-height:46px}
+ .byte-arcade-v2 .overflow-field{height:280px}
+ .byte-arcade-v2 .heist-map{gap:2px;padding:5px}
+ .byte-arcade-v2 .adder-columns{grid-template-columns:repeat(8,62px)}
+}
