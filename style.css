@@ -851,3 +851,19 @@ body.dark-mode .search-control input[type=search]{background:transparent!importa
 #navigation .nav-icon svg{width:17px;height:17px}
 @media(max-width:760px){.arcade-play-layout{grid-template-columns:1fr}.arcade-game-grid{grid-template-columns:1fr}.arcade-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.arcade-toolbar{align-items:stretch}.arcade-toolbar label{flex:1;display:grid}.arcade-toolbar select{width:100%}.arcade-level{margin-left:0}.arcade-answer-form{align-items:stretch;flex-direction:column}.arcade-answer-form button{width:100%}.city-board{grid-template-columns:repeat(5,minmax(0,1fr))}.city-plot{min-height:65px}.arcade-card-foot{align-items:flex-start;flex-direction:column}}
 @media(max-width:420px){.arcade-playfield,.arcade-shop,.arcade-question{padding:14px}.city-board{gap:4px}.city-plot{min-height:55px}.city-plot span{font-size:19px}.city-plot b{font-size:9px}.packet-lane{min-height:110px}.arcade-toolbar .button{width:100%}}
+
+/* Icon glyph fallbacks remain visible if the Lucide CDN is unavailable. */
+#navigation [data-lucide="house"]::before{content:"⌂"}
+#navigation [data-lucide="book-open-check"]::before{content:"▤"}
+#navigation [data-lucide="timer"]::before{content:"◷"}
+#navigation [data-lucide="rotate-ccw"]::before{content:"↶"}
+#navigation [data-lucide="gamepad-2"]::before{content:"⌘"}
+#navigation [data-lucide="chart-no-axes-column-increasing"]::before{content:"▥"}
+#navigation [data-lucide="save"]::before{content:"▣"}
+#navigation [data-lucide="binary"]::before{content:"01"}
+#navigation [data-lucide="code"]::before{content:"</>"}
+.arcade-card-icon [data-lucide="building-2"]::before{content:"🏙️"}
+.arcade-card-icon [data-lucide="shield-check"]::before{content:"🛡️"}
+.arcade-card-icon [data-lucide="swords"]::before{content:"⚔️"}
+.arcade-card-icon [data-lucide="cpu"]::before{content:"🧠"}
+#navigation [data-lucide]::before,.arcade-card-icon [data-lucide]::before{display:inline-block;font-style:normal;font-weight:700}
