@@ -8,7 +8,7 @@ const path = require('node:path');
   const page=await browser.newPage({viewport:{width:1366,height:900}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8765/#games');
-  const answer=async()=>{const value=await page.evaluate(()=>window.BYTE_BUILD_BANK('binary').filter(x=>x.year===10)[0]?.answer);await page.locator('#arcadeAnswer').fill(String(value));await page.locator('.arcade-answer-form button').click();await page.waitForTimeout(850)};
+  const answer=async()=>{const prompt=await page.locator('.arcade-question-prompt').textContent();const value=await page.evaluate(p=>window.BYTE_BUILD_BANK('binary').find(x=>x.year===10&&x.prompt===p)?.answer,prompt);await page.locator('#arcadeAnswer').fill(String(value));await page.locator('.arcade-answer-form button').click();await page.waitForTimeout(850)};
   await page.locator('[data-start="tycoon"]').click();
   await page.locator('[data-plot="0"]').click();await page.locator('[data-build="0"]').click();await answer();
   if(!(await page.locator('.city-plot.occupied').count()))throw Error('Tycoon building did not persist');
