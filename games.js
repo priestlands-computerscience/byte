@@ -1,64 +1,182 @@
-/* BYTE Arcade: four upgrade-driven games with distinct playable loops. */
+/* BYTE Arcade: four distinct question-driven games. */
 (()=>{'use strict';
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='byte.arcade.save.v3';let db={};try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
-let active='',year=10,tick=null;
-const defs=[
-{id:'factory',name:'Binary Factory',icon:'🏭',tag:'PRODUCTION TYCOON',desc:'Run a factory, fulfil orders and automate your production line.',intro:'Build a production line. Make components, complete orders and reinvest your profits.',up:[['Faster processor',60,'Makes every production run worth more'],['Extra conveyor',150,'Adds a second production lane'],['Automation arm',360,'Earns money automatically'],['Factory floor',800,'Unlocks a permanent production bonus']]},
-{id:'farm',name:'Byte Farm',icon:'🌾',tag:'FARMING TYCOON',desc:'Plant crops, harvest them, raise your farm value and expand your land.',intro:'Plant seeds, wait for them to grow, harvest and sell. Better tools make each harvest more valuable.',up:[['Watering system',55,'Crops grow faster'],['Better seeds',130,'Harvests sell for more'],['Tractor',300,'Harvest all ready crops at once'],['Extra field',650,'Unlocks more planting space']]},
-{id:'defence',name:'Logic Defence',icon:'🛡️',tag:'TOWER DEFENCE',desc:'Stop waves of bugs attacking your server. Build and upgrade defences.',intro:'Bugs move towards your server core. Deploy towers, survive waves and earn credits for every bug stopped.',up:[['Firewall tower',75,'Adds another automatic defender'],['Faster CPU',180,'All towers attack faster'],['Packet filter',420,'Increases damage'],['Backup server',900,'Adds extra core health']]},
-{id:'space',name:'Shift Space',icon:'🚀',tag:'SPACE MINING TYCOON',desc:'Mine asteroids, sell resources and upgrade your ship to reach richer sectors.',intro:'Click asteroids to mine resources. Sell your cargo and improve your ship to reach valuable sectors.',up:[['Laser drill',65,'More ore per mining hit'],['Cargo hold',160,'Carry more ore before selling'],['Engine boost',390,'Unlocks richer asteroid fields'],['Mining drone',850,'Collects ore automatically']]}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='byte.arcade.save.v4',OLD_KEY='byte.arcade.save.v3';
+const topics={town:'binary',packet:'networks',circuit:'logic',dungeon:'algorithms'};
+const games=[
+{id:'town',name:'BYTE Borough',icon:'landmark',tag:'BINARY ADDITION TYCOON',desc:'Turn correct answers into cash, build a town and grow a thriving computing community.',goal:'Build a town with 8 buildings and reach Borough Level 5.'},
+{id:'packet',name:'Packet Panic',icon:'radar',tag:'NETWORK DEFENCE',desc:'Inspect incoming packets, answer network questions and route threats into the correct security lane.',goal:'Clear increasingly difficult waves without losing your server shields.'},
+{id:'circuit',name:'Circuit Forge',icon:'cpu',tag:'LOGIC PUZZLE',desc:'Earn logic components, then assemble the correct gates to complete increasingly complex circuits.',goal:'Complete circuit blueprints by choosing the right gate at each stage.'},
+{id:'dungeon',name:'Dungeon of Logic',icon:'door-open',tag:'ALGORITHM ADVENTURE',desc:'Explore a shifting dungeon, unlock routes with computing knowledge and collect keys and treasure.',goal:'Find the three keys and reach the exit on each floor.'}
 ];
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}}
-function state(id){return db[id]??(db[id]={cash:100,level:1,xp:0,up:[0,0,0,0],orders:0,parts:0,crops:[],day:1,wave:1,health:100,kills:0,ore:0,sector:1,mine:0})}
-function money(n){return '£'+Math.floor(n).toLocaleString('en-GB')}
-function shell(title,desc,html){const v=$('#view');if(v)v.innerHTML='<section class="page byte-arcade"><p class="eyebrow">BYTE ARCADE</p><h1 class="page-title">'+title+'</h1><p class="lead">'+desc+'</p>'+html+'</section>'}
-function home(){active='';clearInterval(tick);tick=null;shell('Games','Four upgrade games. Build your operation, earn cash and unlock better equipment.','<div class="arcade-game-grid">'+defs.map(g=>'<article class="panel arcade-game-card"><div class="arcade-game-icon">'+g.icon+'</div><p class="eyebrow">'+g.tag+'</p><h2>'+g.name+'</h2><p>'+g.desc+'</p><button class="button primary" data-start="'+g.id+'">Play game →</button></article>').join('')+'</div><p class="muted">Your progress saves automatically on this device.</p>')}
-function toolbar(g,s){return '<div class="arcade-toolbar"><button class="button" data-home>← All games</button><label>Year group<select id="arcadeYear">'+[7,8,9,10,11].map(y=>'<option '+(y===year?'selected':'')+'>'+y+'</option>').join('')+'</select></label><span class="arcade-level">LEVEL '+s.level+'</span></div>'}
-function stats(items){return '<div class="arcade-stats">'+items.map(([v,l])=>'<div class="panel"><strong>'+v+'</strong><small>'+l+'</small></div>').join('')+'</div>'}
-function shop(g,s){return '<aside class="panel arcade-shop"><h2>Upgrades</h2>'+g.up.map((u,i)=>'<button class="arcade-upgrade" data-up="'+i+'"><span><b>'+u[0]+'</b><small>'+u[2]+'</small></span><strong>'+money(Math.floor(u[1]*Math.pow(1.8,s.up[i])))+'</strong><em>Owned: '+s.up[i]+'</em></button>').join('')+'</aside>'}
-function start(id){active=id;year=10;const s=state(id);if(id==='factory')factory();if(id==='farm')farm();if(id==='defence')defence();if(id==='space')space();clearInterval(tick);tick=setInterval(()=>{if(!active)return;const p=state(active);if(active==='factory'&&p.up[2]){p.cash+=p.up[2]*2;p.parts+=p.up[2]}if(active==='space'&&p.up[3])p.ore+=p.up[3];save();refreshStats()},1500)}
-function questionTopic(id){return {factory:'binary',farm:'data',defence:'logic',space:'shifts'}[id]||'binary'}
-function currentQuestion(id){
- const bank=typeof window.BYTE_BUILD_BANK==='function'?window.BYTE_BUILD_BANK(questionTopic(id),year):[];
- return bank.length?bank[(state(id).qIndex||0)%bank.length]:null
-}
-function questionPanel(id){
- const q=currentQuestion(id),s=state(id);
- if(!q)return '<section class="panel arcade-question"><p class="eyebrow">PRACTICE CHALLENGE</p><h2>Question bank unavailable</h2><p>Reload the page after the BYTE question bank has loaded.</p></section>';
- return '<section class="panel arcade-question"><div class="arcade-section-head"><div><p class="eyebrow">EARN BONUS CASH</p><h2>Question '+((s.qIndex||0)+1)+'</h2></div><span class="arcade-level">STREAK '+(s.streak||0)+' · CORRECT '+(s.correct||0)+'</span></div><p class="arcade-question-topic">'+esc(q.topic||'Computing practice')+' · Year '+year+'</p><div class="arcade-question-prompt">'+esc(q.prompt).replace(/\\n/g,'<br>')+'</div><form class="arcade-answer-form"><input id="arcadeAnswer" autocomplete="off" placeholder="Type your answer..." aria-label="Your answer"><button class="button primary" type="submit">Check answer</button></form><p class="arcade-feedback" id="questionFeedback">Get it right to earn '+money(20+year*2)+' and a bonus towards upgrades.</p></section>'
-}
-function base(g,s,statsHtml,main){shell(g.name,g.intro,toolbar(g,s)+statsHtml+questionPanel(active)+'<div class="arcade-play-layout"><section class="panel arcade-playfield">'+main+'</section>'+shop(g,s)+'</div>')}
-function refreshStats(){const s=state(active),els=$$('#view .arcade-stats strong');if(!els.length)return;const sets={factory:[money(s.cash),s.orders,s.parts,s.level],farm:[money(s.cash),s.crops.length,s.day,s.level],defence:[money(s.cash),s.wave,s.kills,s.health],space:[money(s.cash),s.ore,s.sector,s.level]}[active];els.forEach((e,i)=>e.textContent=sets[i]??'')}
-function $$(s){return [...document.querySelectorAll(s)]}
-function factory(){const s=state('factory'),g=defs[0];base(g,s,stats([[money(s.cash),'Cash'],[s.orders,'Orders completed'],[s.parts,'Parts produced'],[s.level,'Factory level']]),'<div class="arcade-section-head"><h2>Production line</h2><span class="muted">Order #'+(s.orders+1)+'</span></div><div class="factory-line"><div class="factory-machine">⚙️<b>Processor</b><small>Binary input</small></div><div class="factory-belt">▰ ▰ ▰ ▰ ▰</div><div class="factory-machine">📦<b>Assembler</b><small>Finished parts</small></div></div><div class="arcade-mission"><p class="eyebrow">CURRENT ORDER</p><h3>Produce '+(5+s.level*2)+' components</h3><p>Each production run creates '+(1+s.up[0])+' components. Fulfil the order to earn a bonus.</p><div class="arcade-progress"><span style="width:'+Math.min(100,s.parts/(5+s.level*2)*100)+'%"></span></div><p>'+s.parts+' / '+(5+s.level*2)+' components ready</p></div><button class="button primary arcade-action" data-produce>Run production · '+money(5)+'</button><button class="button arcade-action" data-deliver>Deliver order</button><p class="arcade-feedback" id="feedback">Keep production moving to complete orders.</p>')}
-function farm(){const s=state('farm'),g=defs[1],crops=[['🥕','Carrot',8,22],['🥔','Potato',14,38],['🌽','Corn',25,72],['🎃','Pumpkin',45,140]],capacity=6+s.up[3]*3;base(g,s,stats([[money(s.cash),'Cash'],[s.crops.length+'/'+capacity,'Planted beds'],['Day '+s.day,'Season day'],[s.level,'Farm level']]),'<div class="arcade-section-head"><h2>Your fields</h2><span class="muted">Harvest, sell and expand</span></div><div class="farm-grid">'+Array.from({length:capacity},(_,i)=>{const p=s.crops[i];return '<div class="farm-bed '+(p?'planted':'empty')+'">'+(p?'<span class="crop">'+(p.grow>=3?p.icon:p.grow===2?'🌿':'🌱')+'</span><b>'+p.name+'</b><small>'+(p.grow>=3?'READY TO HARVEST':p.grow+' / 3 growth')+'</small>'+(p.grow>=3?'<button data-harvest="'+i+'">Harvest · '+money(p.value*(1+s.up[1]))+'</button>':'')+'</div>':'<div class="farm-bed empty">Empty plot</div>')}).join('')+'</div><div class="arcade-seed-row">'+crops.map((c,i)=>'<button class="arcade-seed" data-plant="'+i+'">'+c[0]+' '+c[1]+'<small>'+money(c[2])+'</small></button>').join('')+'</div><div class="button-row"><button class="button primary" data-day>Sleep · start next day</button><button class="button" data-harvest-all>Harvest all ready</button></div><p class="arcade-feedback" id="feedback">Plant seeds, advance days and harvest when ready.</p>')}
-function defence(){
- const s=state('defence'),g=defs[2];
- const lane=Array.from({length:8},(_,i)=>'<div class="defence-tile">'+(s.up[0]&&i===2?'🗼':'')+'</div>').join('');
- const bugs=Array.from({length:Math.min(8,s.wave+1)},()=>'<span>🐛</span>').join('');
- const board='<div class="arcade-section-head"><h2>Server perimeter</h2><span class="muted">Survive the incoming waves</span></div><div class="defence-board"><div class="defence-lane">'+lane+'</div><div class="defence-enemies">'+bugs+'</div><div class="server-core">🖥️<b>SERVER CORE</b><small>'+s.health+' HP</small></div></div>';
- const mission='<div class="arcade-mission"><p class="eyebrow">INCOMING THREAT</p><h3>Wave '+s.wave+' · '+(3+s.wave*2)+' bugs</h3><p>Deploy towers and launch a defence pulse. Towers deal '+(2+s.up[2]*2)+' damage per pulse.</p></div>';
- const controls='<div class="button-row"><button class="button primary" data-wave>Start / defend wave</button><button class="button" data-pulse>Fire defence pulse</button></div><p class="arcade-feedback" id="feedback">Defeat bugs to earn credits. Don\'t let them reach your server.</p>';
- base(g,s,stats([[money(s.cash),'Credits'],['Wave '+s.wave,'Current wave'],[s.kills,'Bugs defeated'],[s.health+' HP','Server health']]),board+mission+controls);
-}
-function space(){const s=state('space'),g=defs[3],oreValue=12+s.sector*8;base(g,s,stats([[money(s.cash),'Credits'],[s.ore,'Cargo ore'],['Sector '+s.sector,'Exploration'],[s.level,'Ship level']]),'<div class="arcade-section-head"><h2>Asteroid belt</h2><span class="muted">Click asteroids to mine</span></div><div class="space-field">'+Array.from({length:7},(_,i)=>'<button class="asteroid" data-mine="'+i+'" style="--rock:'+((i*37+s.mine*13)%80+20)+'%">'+['☄️','🪨','🌑','💎','🪨','☄️','💠'][i]+'</button>').join('')+'</div><div class="arcade-mission"><p class="eyebrow">CARGO HOLD</p><h3>'+s.ore+' ore collected</h3><p>Current market price: '+money(oreValue)+' per ore. Drill power: '+(1+s.up[0])+' per hit.</p><div class="arcade-progress"><span style="width:'+Math.min(100,s.ore/(10+s.up[1]*10)*100)+'%"></span></div></div><div class="button-row"><button class="button primary" data-sell>Sell cargo · '+money(s.ore*oreValue)+'</button><button class="button" data-sector>Explore next sector · '+money(150*s.sector)+'</button></div><p class="arcade-feedback" id="feedback">Mine asteroids, sell ore and upgrade your ship.</p>')}
-function feedback(t){const e=$('#feedback');if(e)e.textContent=t}
-function upgrade(i){const s=state(active),g=defs.find(x=>x.id===active),cost=Math.floor(g.up[i][1]*Math.pow(1.8,s.up[i]));if(s.cash<cost){feedback('Not enough cash. Play a little more to afford this.');return}if(active==='defence'&&i===0&&s.up[i]>=5){feedback('Maximum tower count reached.');return}s.cash-=cost;s.up[i]++;if(i===3)s.level++;save();startRender();feedback(g.up[i][0]+' upgraded!')}
-function startRender(){const id=active;if(id==='factory')factory();if(id==='farm')farm();if(id==='defence')defence();if(id==='space')space()}
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='arcadeYear'){year=Number(e.target.value)||10;const s=state(active);s.qIndex=0;save();startRender()}});
-document.addEventListener('submit',e=>{if(!e.target.classList.contains('arcade-answer-form'))return;e.preventDefault();if(!active)return;const q=currentQuestion(active),s=state(active),input=$('#arcadeAnswer');if(!q||!input)return;const norm=v=>String(v??'').trim().toLowerCase().replace(/\\s+/g,' ').replace(/[.?!]$/,'');const correct=norm(input.value)===norm(q.answer);const out=$('#questionFeedback');if(correct){const reward=20+year*2+(s.streak||0)*3;s.cash+=reward;s.correct=(s.correct||0)+1;s.streak=(s.streak||0)+1;s.xp=(s.xp||0)+10;s.qIndex=(s.qIndex||0)+1;if(s.xp>=s.level*50){s.xp=0;s.level++}if(out)out.textContent='Correct! '+(q.explanation||'')+' You earned '+money(reward)+'.';save();refreshStats();setTimeout(()=>{if(active)startRender()},900)}else{ s.streak=0;if(out)out.textContent='Not quite. Try again. Hint: '+(q.explanation||'Check the topic notes.');save()}});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-home')){home();return}if(b.dataset.start){start(b.dataset.start);return}if(!active)return;const s=state(active);
-if(b.dataset.up!==undefined){upgrade(+b.dataset.up);return}
-if(b.hasAttribute('data-produce')&&active==='factory'){if(s.cash<5){feedback('You need £5 to run production.');return}s.cash-=5;s.parts+=1+s.up[0];save();factory();feedback('Production complete. '+(1+s.up[0])+' components made.')}
-if(b.hasAttribute('data-deliver')&&active==='factory'){const need=5+s.level*2;if(s.parts<need){feedback('Not enough components yet. Keep the line running.');return}s.parts-=need;s.cash+=90+s.level*25;s.orders++;if(s.orders%3===0)s.level++;save();factory();feedback('Order delivered! Payment received.')}
-if(b.dataset.plant!==undefined&&active==='farm'){const crops=[['🥕','Carrot',8,22],['🥔','Potato',14,38],['🌽','Corn',25,72],['🎃','Pumpkin',45,140]],c=crops[+b.dataset.plant];if(s.crops.length>=6+s.up[3]*3||s.cash<c[2]){feedback('Not enough cash or empty field space.');return}s.cash-=c[2];s.crops.push({icon:c[0],name:c[1],value:c[3],grow:0});save();farm()}
-if(b.hasAttribute('data-day')&&active==='farm'){s.day++;s.crops.forEach(p=>p.grow=Math.min(3,p.grow+1+(s.up[0]?1:0)));if(s.day%7===0){s.cash+=25+s.level*5;feedback('Market day! Your farm earned a small bonus.')}save();farm()}
-if(b.dataset.harvest!==undefined&&active==='farm'){const p=s.crops[+b.dataset.harvest];if(!p||p.grow<3)return;s.cash+=p.value*(1+s.up[1]);s.crops.splice(+b.dataset.harvest,1);s.level=Math.max(s.level,1+Math.floor(s.day/7));save();farm();feedback('Harvest sold! You earned '+money(p.value*(1+s.up[1]))+'.')}
-if(b.hasAttribute('data-harvest-all')&&active==='farm'){let total=0;s.crops=s.crops.filter(p=>{if(p.grow>=3){total+=p.value*(1+s.up[1]);return false}return true});s.cash+=total;save();farm();feedback('All ready crops sold for '+money(total)+'.')}
-if((b.hasAttribute('data-wave')||b.hasAttribute('data-pulse'))&&active==='defence'){let damage=3+s.up[2]*3+(s.up[0]*2),bugs=3+s.wave*2,defeated=Math.min(bugs,damage+(b.hasAttribute('data-wave')?s.up[0]*2:0));s.kills+=defeated;s.cash+=defeated*12;if(defeated<bugs){s.health-=Math.ceil((bugs-defeated)*2/(1+s.up[3]));feedback(defeated+' bugs stopped. '+(bugs-defeated)+' got through!')}else{feedback('Wave cleared! Bonus credits earned.');s.cash+=s.wave*20;s.wave++;s.level=Math.max(s.level,1+Math.floor(s.wave/3))}if(s.health<=0){s.health=100;s.cash=Math.floor(s.cash*.7);s.wave=1;feedback('Server breached! Repairs cost 30% of your credits. Rebuild your defence.')}save();defence()}
-if(b.dataset.mine!==undefined&&active==='space'){const gain=1+s.up[0]+(Math.random()<.18?s.sector:0);s.ore=Math.min(30+s.up[1]*20,s.ore+gain);s.mine++;save();space();feedback('Mined '+gain+' ore.')}
-if(b.hasAttribute('data-sell')&&active==='space'){if(!s.ore){feedback('Your cargo hold is empty.');return}const earned=s.ore*(12+s.sector*8);s.cash+=earned;s.ore=0;s.level=Math.max(s.level,1+Math.floor(s.cash/500));save();space();feedback('Cargo sold for '+money(earned)+'.')}
-if(b.hasAttribute('data-sector')&&active==='space'){const cost=150*s.sector;if(s.cash<cost){feedback('Not enough credits to reach the next sector.');return}s.cash-=cost;s.sector++;s.level++;save();space();feedback('New sector reached! Asteroids are more valuable.')}
+const fresh=()=>({
+town:{coins:120,level:1,xp:0,buildings:[],totalBuilt:0,correct:0,streak:0,qIndex:0,challenge:null,notice:'Answer a binary question to work, build or upgrade.'},
+packet:{credits:90,shields:5,wave:1,score:0,kills:0,combo:0,qIndex:0,challenge:null,packet:null,notice:'Scan the incoming traffic to reveal a packet.'},
+circuit:{energy:5,stage:0,completed:0,chips:0,errors:0,qIndex:0,challenge:null,blueprint:[],notice:'Earn a component, then choose the gate that matches the blueprint.'},
+dungeon:{health:5,gold:0,floor:1,steps:0,keys:0,keysFound:0,x:2,y:2,qIndex:0,challenge:null,door:null,notice:'Choose a door. Every route is locked behind a computing challenge.'}
 });
-function boot(){home()}window.BYTE_ARCADE_HOME=boot;window.gamesPage=boot;window.gamePage=boot;})();
+let db={};try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch{db={}}
+let active='',year=10,tick=null;
+function state(id){if(!db[id])db[id]=fresh()[id];const s=db[id];const d=fresh()[id];for(const k in d)if(!(k in s))s[k]=d[k];return s}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}}
+function money(n){return '£'+Math.floor(n).toLocaleString('en-GB')}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function levelText(s){return Math.max(1,1+Math.floor((s.xp||0)/100))}
+function shell(title,desc,html){
+ const v=$('#view');if(!v)return;
+ v.innerHTML='<section class="page byte-arcade byte-arcade-v4"><p class="eyebrow">BYTE ARCADE</p><h1 class="page-title">'+title+'</h1><p class="lead">'+desc+'</p>'+html+'</section>';
+ if(window.lucide&&typeof window.lucide.createIcons==='function')window.lucide.createIcons({root:document});
+}
+function home(){
+ active='';clearInterval(tick);tick=null;
+ shell('Practice games','Four different games. Every meaningful move starts with a real BYTE computing question.','<div class="arcade-v4-grid">'+games.map(g=>'<article class="panel arcade-v4-card"><div class="arcade-v4-icon"><i data-lucide="'+g.icon+'" aria-hidden="true"></i></div><p class="eyebrow">'+g.tag+'</p><h2>'+g.name+'</h2><p>'+g.desc+'</p><p class="arcade-v4-goal"><strong>Goal</strong><br>'+g.goal+'</p><button class="button primary" data-start="'+g.id+'">Play '+g.name+' <span aria-hidden="true">→</span></button></article>').join('')+'</div><p class="muted arcade-v4-save">Progress saves automatically on this device. Your existing BYTE practice results are untouched.</p>');
+}
+function toolbar(s){
+ return '<div class="arcade-v4-toolbar"><button class="button" data-home>← All games</button><label>Question level<select id="arcadeYear">'+[7,8,9,10,11].map(y=>'<option value="'+y+'" '+(y===year?'selected':'')+'>Year '+y+'</option>').join('')+'</select></label><span class="arcade-v4-save-label">SAVED LOCALLY</span></div>';
+}
+function hud(items){return '<div class="arcade-v4-hud">'+items.map(([v,l])=>'<div class="panel"><strong>'+esc(v)+'</strong><small>'+l+'</small></div>').join('')+'</div>'}
+function question(id,kind){
+ const s=state(id),bank=typeof window.BYTE_BUILD_BANK==='function'?window.BYTE_BUILD_BANK(topics[id]).filter(q=>q.year===year):[];
+ if(!bank.length){s.notice='The question bank could not be loaded. Reload BYTE and try again.';return}
+ const q=bank[(s.qIndex||0)%bank.length];s.qIndex=(s.qIndex||0)+1;s.challenge={kind,q};
+ save();render();
+}
+function challengePanel(s,id){
+ if(!s.challenge)return '';
+ const q=s.challenge.q;
+ return '<section class="panel arcade-v4-question"><div class="arcade-v4-question-head"><div><p class="eyebrow">COMPUTING CHECKPOINT · YEAR '+year+'</p><h2>'+esc(q.topic||'Computing')+'</h2></div><span class="arcade-v4-chip">QUESTION</span></div><p class="arcade-v4-prompt">'+esc(q.prompt).replace(/\n/g,'<br>')+'</p><form data-answer-form><label for="arcadeV4Answer">Your answer</label><input id="arcadeV4Answer" name="answer" autocomplete="off" spellcheck="false" placeholder="Type your answer…" required><div class="button-row"><button class="button primary" type="submit">Submit answer</button><button class="button" type="button" data-cancel>Cancel</button></div></form><p class="arcade-v4-feedback" id="arcadeV4Feedback" aria-live="polite">Correct answers move your game forward. Incorrect answers do not consume a question.</p></section>';
+}
+function norm(v){return String(v??'').trim().toLowerCase().normalize('NFKC').replace(/[\s,._]/g,'').replace(/[.!?;:]$/,'')}
+function completeQuestion(){
+ const s=state(active),ch=s.challenge;if(!ch)return;
+ const input=$('#arcadeV4Answer'),feedback=$('#arcadeV4Feedback');if(!input)return;
+ if(norm(input.value)!==norm(ch.q.answer)){
+  if(feedback)feedback.textContent='Not quite. '+(ch.q.explanation||'Try another approach, then submit again.');
+  input.select();return;
+ }
+ const kind=ch.kind;s.challenge=null;s.correct=(s.correct||0)+1;s.streak=(s.streak||0)+1;s.xp=(s.xp||0)+10;
+ const reward=12+year*3+Math.min(20,(s.streak||1)*2);
+ if(active==='town')townReward(s,kind,reward);
+ if(active==='packet')packetReward(s,kind,reward);
+ if(active==='circuit')circuitReward(s,kind,reward);
+ if(active==='dungeon')dungeonReward(s,kind,reward);
+ save();render();
+}
+function townReward(s,kind,reward){
+ if(kind==='work'){const earned=35+year*7+Math.floor(s.buildings.length*4);s.coins+=earned;s.notice='Shift complete! You earned '+money(earned)+'.'}
+ if(kind.startsWith('build:')){
+  const index=+kind.split(':')[1],b=buildings[index],cost=b.cost+Math.floor(s.totalBuilt*12);
+  if(s.coins<cost){s.notice='You passed the challenge, but need '+money(cost)+' to build '+b.name+'. Try a work shift.';return}
+  s.coins-=cost;s.buildings.push({type:index,level:1});s.totalBuilt++;s.level=Math.max(s.level,1+Math.floor(s.totalBuilt/2));s.notice=b.name+' built! Your borough is growing.';
+ }
+ if(kind.startsWith('upgrade:')){
+  const index=+kind.split(':')[1],b=s.buildings[index];if(!b)return;
+  const cost=buildings[b.type].cost*b.level;
+  if(s.coins<cost){s.notice='Correct answer! You need '+money(cost)+' to upgrade this building.';return}
+  s.coins-=cost;b.level++;s.notice=buildings[b.type].name+' upgraded to level '+b.level+'.';
+ }
+}
+const buildings=[
+ {name:'Starter Home',icon:'🏠',cost:55,desc:'A small home that brings in steady income.'},
+ {name:'Computer Lab',icon:'🖥️',cost:110,desc:'A place to build and test new ideas.'},
+ {name:'School',icon:'🏫',cost:180,desc:'Educates the next generation of coders.'},
+ {name:'Data Centre',icon:'🗄️',cost:280,desc:'Powers the borough and boosts its income.'},
+ {name:'Innovation Hub',icon:'🔬',cost:420,desc:'Turns research into new opportunities.'},
+ {name:'Sports Centre',icon:'🏟️',cost:560,desc:'Keeps the community thriving.'}
+];
+function townView(){
+ const s=state('town'),plots=Array.from({length:12},(_,i)=>{const b=s.buildings[i];return '<button class="town-v4-plot '+(b?'occupied':'')+'" data-plot="'+i+'" '+(b?'':'disabled')+'>'+(b?'<span>'+buildings[b.type].icon+'</span><b>'+buildings[b.type].name+'</b><small>Level '+b.level+'</small>':'<span class="town-v4-empty">＋</span><small>Empty plot</small>')+'</button>'}).join('');
+ const shop=buildings.map((b,i)=>'<button class="town-v4-buy" data-build="'+i+'"><span class="town-v4-building-icon">'+b.icon+'</span><span><b>'+b.name+'</b><small>'+b.desc+'</small></span><strong>'+money(b.cost+Math.floor(s.totalBuilt*12))+'</strong></button>').join('');
+ const income=s.buildings.reduce((n,b)=>n+b.level*(8+b.type*2),0);
+ return '<div class="arcade-v4-town-layout"><section class="panel arcade-v4-panel"><div class="arcade-v4-section-head"><div><p class="eyebrow">YOUR BOROUGH</p><h2>Town centre</h2></div><span class="arcade-v4-chip">'+s.buildings.length+'/12 PLOTS</span></div><div class="town-v4-board">'+plots+'</div><div class="arcade-v4-progress"><span style="width:'+Math.min(100,s.buildings.length/8*100)+'%"></span></div><p class="muted">Build 8 properties to complete the borough expansion goal.</p><div class="button-row"><button class="button primary" data-town-work>Work a shift · answer a question</button></div></section><aside class="panel arcade-v4-panel arcade-v4-shop"><h2>Building permits</h2>'+shop+'</aside></div><section class="panel arcade-v4-panel"><div class="arcade-v4-section-head"><h2>Town management</h2><span class="muted">Income: '+money(income)+'/tick</span></div><p class="muted">Select an existing building to upgrade it. Every upgrade increases passive income.</p><p class="arcade-v4-feedback" id="gameNotice" aria-live="polite">'+esc(s.notice)+'</p></section>';
+}
+function packetReward(s,kind,reward){
+ if(kind!=='scan')return;
+ s.credits+=reward;s.packet={lane:Math.floor(Math.random()*3),type:pick(['DNS request','HTTPS packet','Unknown payload','SMTP message']),risk:pick(['SAFE','SUSPICIOUS','MALICIOUS']),id:1000+Math.floor(Math.random()*9000)};
+ s.notice='Packet decoded. Route it into the matching lane before the next wave.';
+}
+function packetView(){
+ const s=state('packet'),p=s.packet;
+ return '<div class="packet-v4-layout"><section class="panel arcade-v4-panel"><div class="arcade-v4-section-head"><div><p class="eyebrow">LIVE NETWORK TRAFFIC</p><h2>Inspection console</h2></div><span class="arcade-v4-chip">WAVE '+s.wave+'</span></div><div class="packet-v4-screen">'+(p?'<p class="eyebrow">INCOMING PACKET #'+p.id+'</p><div class="packet-v4-symbol">▰</div><h3>'+p.type+'</h3><p>Threat classification: <strong>'+p.risk+'</strong></p><p class="muted">Choose the lane that matches this packet classification.</p>':'<div class="packet-v4-idle"><i data-lucide="activity"></i><h3>Network is clear</h3><p>Answer a networking question to inspect the next packet.</p></div>')+'</div><div class="packet-v4-lanes"><button data-lane="SAFE" '+(!p?'disabled':'')+'><span>✓</span><b>SAFE</b><small>Allow through</small></button><button data-lane="SUSPICIOUS" '+(!p?'disabled':'')+'><span>!</span><b>SUSPICIOUS</b><small>Quarantine</small></button><button data-lane="MALICIOUS" '+(!p?'disabled':'')+'><span>×</span><b>MALICIOUS</b><small>Block packet</small></button></div><div class="button-row"><button class="button primary" data-packet-scan '+(p?'disabled':'')+'>Inspect next packet · answer a question</button><button class="button" data-packet-upgrade>Reinforce firewall · '+money(80+s.wave*30)+'</button></div><p class="arcade-v4-feedback" id="gameNotice" aria-live="polite">'+esc(s.notice)+'</p></section><aside class="panel arcade-v4-panel"><h2>Firewall status</h2><div class="packet-v4-shields">'+Array.from({length:5},(_,i)=>'<span class="'+(i<s.shields?'active':'')+'">◆</span>').join('')+'</div><p class="muted">Shields absorb incorrect classifications. Clear 5 packets to advance the wave.</p><div class="arcade-v4-progress"><span style="width:'+Math.min(100,(s.kills%5)/5*100)+'%"></span></div><p><strong>'+s.kills%5+'/5</strong> packets handled this wave</p><p class="muted">Each correct question earns credits. Correct routing builds your combo.</p></aside></div>';
+}
+function packetRoute(s,lane){
+ const p=s.packet;if(!p)return;
+ if(lane===p.risk){s.score+=100*s.combo+100;s.combo++;s.kills++;s.credits+=35+s.wave*5;s.notice='Correct route! '+p.risk+' packet handled. Combo ×'+s.combo+'.';}
+ else{s.shields--;s.combo=0;s.notice='Wrong lane. The '+p.risk.toLowerCase()+' packet was routed incorrectly. Shield lost.'}
+ s.packet=null;if(s.kills>0&&s.kills%5===0){s.wave++;s.notice+=' Wave '+s.wave+' incoming.'}
+ if(s.shields<=0){s.shields=5;s.wave=1;s.kills=0;s.credits=Math.floor(s.credits*.7);s.notice='Firewall breached. You lost 30% of credits, but the server is back online.'}
+}
+function circuitReward(s,kind,reward){if(kind==='chip'){s.chips++;s.energy=Math.min(8,s.energy+1);s.notice='Logic component unlocked. Choose the gate required by the blueprint.'}}
+const gates=[
+ {id:'AND',label:'AND',symbol:'&',desc:'1 only when both inputs are 1.'},
+ {id:'OR',label:'OR',symbol:'≥1',desc:'1 when at least one input is 1.'},
+ {id:'XOR',label:'XOR',symbol:'=1',desc:'1 when the inputs are different.'},
+ {id:'NOT',label:'NOT',symbol:'¬',desc:'Flips a single input.'}
+];
+function newBlueprint(){return Array.from({length:3},()=>pick(['AND','OR','XOR']))}
+function circuitView(){
+ const s=state('circuit');if(!s.blueprint.length)s.blueprint=newBlueprint();
+ return '<div class="circuit-v4-layout"><section class="panel arcade-v4-panel"><div class="arcade-v4-section-head"><div><p class="eyebrow">ACTIVE BLUEPRINT</p><h2>Three-stage logic circuit</h2></div><span class="arcade-v4-chip">STAGE '+(s.stage+1)+'/3</span></div><div class="circuit-v4-board">'+s.blueprint.map((g,i)=>'<div class="circuit-v4-slot '+(i<s.stage?'complete':'')+'"><small>GATE '+(i+1)+'</small><strong>'+(i<s.stage?g:'?')+'</strong><span>'+(i<s.stage?'✓ CONNECTED':'Awaiting component')+'</span></div>').join('<div class="circuit-v4-wire">━━━━</div>')+'</div><div class="circuit-v4-gates">'+gates.map(g=>'<button data-gate="'+g.id+'" '+(!s.chips||s.stage>=3?'disabled':'')+'><strong>'+g.symbol+'</strong><b>'+g.label+'</b><small>'+g.desc+'</small></button>').join('')+'</div><div class="button-row"><button class="button primary" data-circuit-chip '+(s.chips?'disabled':'')+'>Earn a logic component · answer a question</button><button class="button" data-circuit-reset>Reset blueprint</button></div><p class="arcade-v4-feedback" id="gameNotice" aria-live="polite">'+esc(s.notice)+'</p></section><aside class="panel arcade-v4-panel"><h2>Workshop</h2><div class="circuit-v4-energy">'+Array.from({length:8},(_,i)=>'<span class="'+(i<s.energy?'active':'')+'">◆</span>').join('')+'</div><p class="muted">Energy: '+s.energy+'/8. Incorrect gate choices use one energy.</p><p><strong>'+s.completed+'</strong> circuits completed</p><p><strong>'+s.errors+'</strong> incorrect connections</p><p class="muted">Study each gate's truth behaviour, then connect the blueprint in order.</p></aside></div>';
+}
+function circuitChoose(s,gate){
+ if(!s.chips||s.stage>=3)return;
+ if(s.blueprint[s.stage]===gate){s.stage++;s.chips--;s.notice=gate+' gate connected correctly.';if(s.stage===3){s.completed++;s.stage=0;s.blueprint=newBlueprint();s.energy=Math.min(8,s.energy+2);s.notice='Circuit complete! New blueprint loaded.'}}
+ else{s.energy--;s.errors++;s.notice='That gate does not match this stage. Review the gate behaviour and try again.';if(s.energy<=0){s.energy=5;s.stage=0;s.chips=0;s.notice='Workshop overheated. Circuit reset and energy restored.'}}
+}
+function dungeonReward(s,kind,reward){if(kind.startsWith('door:')){s.door=kind.split(':')[1];s.notice='Door unlocked. Choose your route.'}}
+function dungeonView(){
+ const s=state('dungeon'),dirs=[['north','↑','North'],['west','←','West'],['east','→','East'],['south','↓','South']];
+ const map=Array.from({length:5},(_,y)=>Array.from({length:5},(_,x)=>{const here=x===s.x&&y===s.y,seen=(s.visited||[]).some(p=>p===x+','+y);return '<span class="dungeon-v4-cell '+(here?'here':seen?'seen':'')+'">'+(here?'🧙':seen?'·':'?')+'</span>'}).join('')).join('');
+ const doors=dirs.map(([id,icon,label])=>'<button data-dungeon-door="'+id+'"><strong>'+icon+'</strong><span>'+label+'</span></button>').join('');
+ return '<div class="dungeon-v4-layout"><section class="panel arcade-v4-panel"><div class="arcade-v4-section-head"><div><p class="eyebrow">FLOOR '+s.floor+'</p><h2>The forgotten archive</h2></div><span class="arcade-v4-chip">'+s.keys+'/3 KEYS</span></div><div class="dungeon-v4-map">'+map+'</div><div class="dungeon-v4-room"><span>'+(s.door?'🚪':'🗝️')+'</span><div><b>'+(s.door?'Door unlocked':'Choose your next room')+'</b><small>'+(s.door?'Your route is open. Pick a direction to travel.':'Answer an algorithm question to unlock a route.')+'</small></div></div><div class="dungeon-v4-doors">'+doors+'</div><p class="arcade-v4-feedback" id="gameNotice" aria-live="polite">'+esc(s.notice)+'</p></section><aside class="panel arcade-v4-panel"><h2>Adventurer</h2><div class="dungeon-v4-health">'+Array.from({length:5},(_,i)=>'<span class="'+(i<s.health?'active':'')+'">♥</span>').join('')+'</div><p><strong>'+money(s.gold)+'</strong> treasure</p><p><strong>'+s.keysFound+'</strong> keys collected</p><p><strong>'+s.steps+'</strong> rooms explored</p><p class="muted">Find 3 keys to reveal the floor exit. Every third room contains a guardian.</p><div class="button-row"><button class="button primary" data-dungeon-unlock '+(s.door?'disabled':'')+'>Unlock a door · answer a question</button></div></aside></div>';
+}
+function dungeonTravel(s,dir){
+ const delta={north:[0,-1],south:[0,1],west:[-1,0],east:[1,0]}[dir];if(!delta)return;
+ const nx=Math.max(0,Math.min(4,s.x+delta[0])),ny=Math.max(0,Math.min(4,s.y+delta[1]));
+ if(nx===s.x&&ny===s.y){s.notice='A sealed wall blocks that direction. Choose another door.';s.door=null;return}
+ s.x=nx;s.y=ny;s.steps++;s.visited=s.visited||[];s.visited.push(nx+','+ny);
+ if(s.steps%3===0){s.health--;s.notice='A guardian ambush! You lost one heart, but found a cache of '+money(35+s.floor*12)+'.';s.gold+=35+s.floor*12}
+ else if(Math.random()<.45){s.gold+=20+s.floor*8;s.notice='You found a treasure chest! +'+money(20+s.floor*8)}
+ else{s.notice='You explored a quiet room. The archive grows darker.'}
+ if(s.steps%5===0&&s.keys<3){s.keys++;s.keysFound++;s.gold+=50;s.notice='A hidden key found! '+s.keys+'/3 keys collected.'}
+ s.door=null;
+ if(s.health<=0){s.health=5;s.gold=Math.floor(s.gold*.65);s.steps=0;s.x=2;s.y=2;s.keys=0;s.notice='The guardian defeated you. You return to the entrance with 35% of your treasure lost.'}
+ if(s.keys>=3){s.floor++;s.keys=0;s.steps=0;s.x=2;s.y=2;s.visited=[];s.health=Math.min(5,s.health+1);s.gold+=150;s.notice='Floor cleared! You found the exit and earned a 150 gold bonus.'}
+}
+function render(){
+ if(!active){home();return}
+ const g=games.find(x=>x.id===active),s=state(active);
+ let stats='',body='';
+ if(active==='town'){stats=hud([[money(s.coins),'Town funds'],[s.buildings.length+'/12','Buildings'],[money(s.buildings.reduce((n,b)=>n+b.level*(8+b.type*2),0))+'/tick','Income'],['Level '+s.level,'Borough level']]);body=townView()}
+ if(active==='packet'){stats=hud([[money(s.credits),'Firewall credits'],[s.shields+'/5','Shields'],['Wave '+s.wave,'Current wave'],[s.score,'Score']]);body=packetView()}
+ if(active==='circuit'){stats=hud([[s.energy+'/8','Energy'],[s.chips,'Components'],[s.completed,'Circuits'],['Stage '+(s.stage+1), 'Blueprint']]);body=circuitView()}
+ if(active==='dungeon'){stats=hud([[s.health+'/5','Health'],[money(s.gold),'Treasure'],['Floor '+s.floor,'Depth'],[s.keys+'/3','Keys']]);body=dungeonView()}
+ shell(g.name,g.desc,toolbar(s)+stats+challengePanel(s,active)+body);
+}
+function start(id){active=id;year=10;const s=state(id);s.challenge=null;render();clearInterval(tick);if(id==='town'){tick=setInterval(()=>{if(active!=='town')return;const p=state('town'),income=p.buildings.reduce((n,b)=>n+b.level*(8+b.type*2),0);if(income){p.coins+=income;save();const el=$$('.arcade-v4-hud strong')[0];if(el)el.textContent=money(p.coins)}} ,3000)}}
+function renderNotice(s){const el=$('#gameNotice');if(el)el.textContent=s.notice}
+function boot(){home()}
+document.addEventListener('change',e=>{if(e.target?.id==='arcadeYear'){year=Math.max(7,Math.min(11,+e.target.value||10));const s=state(active);s.challenge=null;render()}});
+document.addEventListener('submit',e=>{if(!e.target.matches('[data-answer-form]'))return;e.preventDefault();completeQuestion()});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-home')){home();return}
+ if(b.dataset.start){start(b.dataset.start);return}
+ if(b.hasAttribute('data-cancel')){const s=state(active);s.challenge=null;save();render();return}
+ if(!active)return;
+ const s=state(active);
+ if(b.hasAttribute('data-town-work')){question('town','work');return}
+ if(b.dataset.build!==undefined){const i=+b.dataset.build;if(s.buildings.length>=12){s.notice='All 12 plots are occupied. Upgrade your existing buildings.';renderNotice(s);return}question('town','build:'+i);return}
+ if(b.dataset.plot!==undefined){const i=+b.dataset.plot,building=s.buildings[i];if(building)question('town','upgrade:'+i);return}
+ if(b.hasAttribute('data-packet-scan')){question('packet','scan');return}
+ if(b.dataset.lane){packetRoute(s,b.dataset.lane);save();render();return}
+ if(b.hasAttribute('data-packet-upgrade')){const cost=80+s.wave*30;if(s.credits<cost){s.notice='Not enough credits for the firewall reinforcement.'}else{s.credits-=cost;s.shields=Math.min(5,s.shields+1);s.notice='Firewall reinforced. One shield restored.'}save();render();return}
+ if(b.hasAttribute('data-circuit-chip')){question('circuit','chip');return}
+ if(b.dataset.gate){circuitChoose(s,b.dataset.gate);save();render();return}
+ if(b.hasAttribute('data-circuit-reset')){s.stage=0;s.chips=0;s.blueprint=newBlueprint();s.notice='New blueprint generated.';save();render();return}
+ if(b.hasAttribute('data-dungeon-unlock')){question('dungeon','door');return}
+ if(b.dataset.dungeonDoor){if(!s.door){s.notice='Answer a question to unlock a route first.';renderNotice(s);return}dungeonTravel(s,b.dataset.dungeonDoor);save();render();return}
+});
+window.BYTE_ARCADE_HOME=boot;window.gamesPage=boot;window.gamePage=boot;
+})();
