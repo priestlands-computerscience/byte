@@ -651,3 +651,61 @@ body.dark-mode .search-control input[type=search]{background:transparent!importa
 }
 /* Simple BYTE tycoon games */
 .tycoon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px 0}.tycoon-card{padding:22px;display:flex;flex-direction:column;gap:10px;min-height:220px}.tycoon-icon{font-size:30px}.tycoon-card h2{font-size:20px;margin:0}.tycoon-card>p:not(.eyebrow){font-size:13px;line-height:1.6;color:var(--muted)}.tycoon-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0}.tycoon-toolbar label{display:flex;align-items:center;gap:8px}.tycoon-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}.tycoon-stats>div{padding:14px;background:var(--glass);border:1px solid var(--edge);border-radius:6px}.tycoon-stats strong{display:block;font:700 21px 'DM Mono',monospace}.tycoon-stats small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.tycoon-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(250px,.8fr);gap:14px}.tycoon-town,.tycoon-shop{padding:19px;min-width:0}.tycoon-section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:15px}.tycoon-section-head h2,.tycoon-shop h2{font-size:17px;margin:0}.tycoon-town-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;background:rgba(70,115,79,.12);border-radius:7px}.tycoon-plot{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:5px;background:var(--glass);font-size:23px;text-align:center;color:var(--ink)}.tycoon-plot.empty{cursor:pointer;color:var(--muted);border-style:dashed}.tycoon-plot.built{background:rgba(70,145,94,.14)}.tycoon-plot small{font-size:9px;color:var(--muted)}.tycoon-feedback{min-height:38px;padding:10px 12px;margin:12px 0;background:var(--soft);border-radius:5px;font-size:12px;line-height:1.5}.tycoon-question{border-top:1px solid var(--line);padding-top:14px}.tycoon-question h2{font-size:17px;line-height:1.5;margin:6px 0 13px}.tycoon-question form{display:flex;gap:8px}.tycoon-question input{flex:1;min-width:0;font:15px 'DM Mono',monospace}.tycoon-shop-list{display:grid;gap:7px;margin-top:13px}.tycoon-building{display:flex;align-items:center;gap:11px;width:100%;padding:10px;text-align:left;border:1px solid var(--line);border-radius:5px;background:var(--glass);color:var(--ink);cursor:pointer}.tycoon-building>span:first-child{font-size:22px}.tycoon-building strong,.tycoon-building small{display:block}.tycoon-building strong{font-size:12px}.tycoon-building small{font-size:10px;color:var(--muted);margin-top:3px}.tycoon-building.owned{background:rgba(70,145,94,.12);opacity:.7}.tycoon-building:disabled{cursor:default}@media(max-width:760px){.tycoon-grid,.tycoon-layout{grid-template-columns:1fr}.tycoon-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:440px){.tycoon-toolbar,.tycoon-section-head{align-items:flex-start;flex-direction:column}.tycoon-question form{flex-direction:column}.tycoon-town-grid{gap:5px;padding:6px}.tycoon-plot{min-height:62px}}
+
+/* BYTE arcade refresh: stable two-column layouts and genuinely different game boards. */
+.byte-arcade{max-width:1120px}
+.arcade-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.arcade-game-card{padding:23px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.arcade-game-card h2{font-size:20px;margin:0}
+.arcade-game-card p:not(.eyebrow){font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 8px}
+.arcade-game-icon{font-size:34px}
+.arcade-toolbar{display:grid;grid-template-columns:auto minmax(180px,1fr) auto;gap:14px;align-items:end;margin:24px 0 12px}
+.arcade-toolbar label{display:grid;gap:6px;min-width:0}
+.arcade-toolbar select{min-width:0}
+.arcade-level{font:11px 'DM Mono',monospace;color:var(--muted);padding:12px 0}
+.arcade-instructions{font-size:13px;color:var(--muted);margin:0 0 16px}
+.arcade-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.arcade-stats>.panel{padding:14px;min-width:0}
+.arcade-stats strong{display:block;font-size:23px;letter-spacing:-.5px;overflow-wrap:anywhere}
+.arcade-stats small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.town-layout,.farm-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);gap:14px;margin:14px 0}
+.town-board,.town-tools,.farm-field,.farm-tools,.circuit-panel,.shift-panel{padding:20px;min-width:0}
+.arcade-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.arcade-section-head h2,.town-tools h2,.farm-tools h2{font-size:17px;margin:0}
+.town-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.town-plot{min-width:0;min-height:86px;border:1px dashed var(--line);border-radius:5px;background:var(--soft);color:var(--ink);font-size:24px;cursor:pointer}
+.town-plot small{display:block;font-size:10px;margin-top:5px}
+.town-plot.occupied{border-style:solid;background:var(--glass)}
+.town-tools,.farm-tools{display:flex;flex-direction:column;gap:8px}
+.town-buy,.farm-buy{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-width:0;text-align:left;padding:12px;border:1px solid var(--line);border-radius:5px;background:var(--glass);color:var(--ink);cursor:pointer}
+.town-buy small,.farm-buy small{font-size:10px;color:var(--muted);white-space:nowrap}
+.farm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.farm-bed{min-width:0;min-height:150px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:6px;background:var(--soft);text-align:center}
+.farm-bed .crop{font-size:30px}
+.farm-bed strong{font-size:12px}
+.farm-bed small{font-size:10px;color:var(--muted)}
+.farm-bed button{border:1px solid var(--line);border-radius:4px;padding:6px 10px;background:var(--glass);color:var(--ink);cursor:pointer}
+.farm-bed.empty{color:var(--muted);font-size:12px}
+.arcade-quiz{padding:18px;margin-top:14px;border:1px solid var(--line);border-radius:6px;background:var(--glass);display:grid;gap:10px}
+.arcade-quiz h3{font-size:16px;line-height:1.5;margin:0}
+.arcade-quiz input{max-width:480px}
+.arcade-feedback{font-size:12px;line-height:1.6;color:var(--muted);min-height:18px;margin:5px 0}
+.circuit-stage{display:flex;align-items:center;justify-content:center;gap:0;padding:34px 12px;margin:15px 0;background:var(--soft);border:1px solid var(--line);border-radius:6px}
+.circuit-inputs{display:grid;gap:18px;font:14px 'DM Mono',monospace}
+.circuit-wire{width:clamp(20px,7vw,75px);height:2px;background:var(--muted)}
+.circuit-gate{width:92px;height:72px;display:grid;place-items:center;border:2px solid var(--accent);border-radius:12px;font-weight:700}
+.circuit-output{padding:10px;border:1px solid var(--line);border-radius:4px;font-size:11px}
+.gate-options{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.gate-options button{padding:10px 16px;border:1px solid var(--line);border-radius:5px;background:var(--glass);color:var(--ink);cursor:pointer}
+.gate-options button.selected{background:var(--accent);color:var(--soft)}
+.truth-table{display:grid;grid-template-columns:repeat(3,minmax(0,70px));gap:1px;margin:16px 0}
+.truth-table div{padding:9px;text-align:center;background:var(--soft);font:12px 'DM Mono',monospace}
+.shift-values{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:15px;padding:20px;background:var(--soft);border-radius:6px}
+.shift-values>div{min-width:0}
+.shift-values strong,.shift-current strong{display:block;font:clamp(15px,2.3vw,24px) 'DM Mono',monospace;overflow-wrap:anywhere}
+.shift-values small,.shift-current small{display:block;color:var(--muted);font-size:11px;margin-top:7px}
+.shift-arrow{font-size:22px;color:var(--muted)}
+.shift-current{text-align:center;padding:24px 10px}
+.shift-current strong{font-size:clamp(20px,3vw,30px)}
+@media(max-width:760px){.arcade-game-grid{grid-template-columns:1fr}.town-layout,.farm-layout{grid-template-columns:1fr}.town-tools,.farm-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.town-tools h2,.farm-tools h2{grid-column:1/-1}}
+@media(max-width:520px){.arcade-toolbar{grid-template-columns:1fr 1fr}.arcade-toolbar label{grid-column:1/-1;grid-row:2}.arcade-level{justify-self:end}.arcade-stats{grid-template-columns:1fr 1fr}.town-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.town-plot{min-height:72px}.farm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.town-tools,.farm-tools{grid-template-columns:1fr}.shift-values{gap:8px;padding:12px}}
