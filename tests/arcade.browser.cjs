@@ -18,10 +18,15 @@ const path = require('node:path');
   await page.locator('[data-city-event]').click();
   await page.locator('[data-buy="0"]').click();
   await page.locator('[data-home]').click();await page.locator('[data-start="blaster"]').click();
-  await page.locator('[data-launch]').click();await page.locator('[data-lane="0"]').click();await answer();
-  await page.locator('[data-home]').click();await page.locator('[data-start="defence"]').click();await answer();
+  await page.locator('[data-launch]').click();
+  for(const lane of [0,1,2]){await page.locator('[data-lane="'+lane+'"]').click();await answer()}
+  if(await page.locator('.arcade-stats strong').nth(1).textContent()!=='2')throw Error('Packet Panic did not automatically advance to an endless next wave');
+  await page.locator('[data-home]').click();await page.locator('[data-start="defence"]').click();
+  for(let room=0;room<8;room++){await page.locator('[data-explore]').click();await answer();if(room<7)await page.locator('[data-next]').click()}
   if(!(await page.locator('.dungeon-room.cleared').count()))throw Error('Dungeon encounter did not clear');
-  await page.locator('[data-next]').click();await page.locator('[data-home]').click();await page.locator('[data-start="dungeon"]').click();
+  await page.locator('[data-next]').click();
+  if(!/Floor 2/.test(await page.locator('.arcade-stats').textContent()))throw Error('Dungeon did not generate the next floor');
+  await page.locator('[data-home]').click();await page.locator('[data-start="dungeon"]').click();
   for(let i=0;i<4;i++){await answer();await page.locator('[data-part="'+i+'"]').click();await page.locator('[data-cell="'+i+'"]').click()}
   await page.locator('[data-test]').click();
   if(!/Circuit online/.test(await page.locator('#gameFeedback').textContent()))throw Error('Circuit did not validate its connected path');
