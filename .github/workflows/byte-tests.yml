@@ -23,6 +23,7 @@ jobs:
           node --check app.js
           node --check question-bank.js
           node --check tests/smoke.test.cjs
+          node --check tests/arcade.browser.cjs
       - name: Run question bank audit
         run: node question-bank-audit.cjs
       - name: Run smoke tests
