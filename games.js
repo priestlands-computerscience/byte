@@ -95,6 +95,7 @@
  }
  function draw(){
   if(!game)return;const g=game;
+  const meter=$('.arcade-hud');if(meter)meter.innerHTML=hud().replace(/^<div class="arcade-hud">|<\/div>$/g,'');
   if(g.mode==='tycoon'){
    const e=$('#tycoonClicks');if(e)e.textContent=g.clicks;
    const r=$('#tycoonRate');if(r)r.textContent=g.rate.toFixed(1);
