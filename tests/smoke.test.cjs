@@ -429,14 +429,53 @@ test('wrong answers cannot exhaust attempts or lock practice questions',()=>{
 });
 
 
-test('arcade input and year-specific binary challenges are wired',()=>{
+test('BYTE arcade exposes four rebuilt binary-first games and preserves the existing routes',()=>{
+ const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
+ for(const title of ['Overflow','Carry Chain','Shift Sprint','Bit Heist'])assert.ok(games.includes(title),title);
+ for(const id of ['tycoon','blaster','defence','dungeon'])assert.ok(games.includes(id),id);
+ assert.match(games,/window\.gamesPage=home/);
+ assert.match(games,/window\.gamePage=id/);
+ assert.match(games,/window\.BYTE_ARCADE_TESTS/);
+});
+
+test('arcade binary engine uses bounded year-specific registers and deterministic seeded challenges',()=>{
+ const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
+ assert.match(games,/7:\{width:4,max:15/);
+ assert.match(games,/8:\{width:8,max:255/);
+ assert.match(games,/function rng\(seed\)/);
+ assert.match(games,/function makeChallenge\(year,topic,random\)/);
+ assert.match(games,/function binary\(n,w\)/);
+ assert.match(games,/function bits\(n\)/);
+ assert.match(games,/shiftLeft:\(n,width\)=>\(n\*2\)&/);
+ assert.match(games,/shiftRight:n=>Math\.floor\(n\/2\)/);
+});
+
+test('arcade games use direct gameplay actions rather than modal quiz interruptions',()=>{
+ const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
+ for(const action of ['ofire','ccommit','scross','hunlock'])assert.ok(games.includes(action),action);
+ assert.match(games,/function fireOverflow\(\)/);
+ assert.match(games,/function commitCarry\(\)/);
+ assert.match(games,/function crossGate\(\)/);
+ assert.match(games,/function unlockHeist\(\)/);
+ assert.doesNotMatch(games,/arcadeQuestionModal|function ask\(/);
+});
+
+test('arcade input, lifecycle, activity and personal-best persistence are wired',()=>{
  const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
  assert.match(games,/addEventListener\('click'/);
  assert.match(games,/addEventListener\('keydown'/);
+ assert.match(games,/addEventListener\('visibilitychange'/);
  assert.match(games,/recordActivity\(5\)/);
  assert.match(games,/persist\(\)/);
- assert.ok(games.includes("a.startsWith('build:')"));
- assert.ok(games.includes("a.startsWith('plot:')"));
- assert.ok(games.includes("a.startsWith('shoot:')"));
- assert.ok(games.includes("a.startsWith('answer:')"));
+ assert.match(games,/byte\.arcade\.v2/);
+ assert.match(games,/function updateBest\(score\)/);
+ assert.match(games,/function pause\(\)/);
+ assert.match(games,/function finish\(won\)/);
+});
+
+test('arcade stylesheet is scoped and includes responsive game layouts',()=>{
+ const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
+ assert.match(css,/\.byte-arcade-v2\s*\{/);
+ for(const selector of ['.overflow-field','.adder-columns','.sprint-track','.heist-map','.bit-switch'])assert.ok(css.includes(selector),selector);
+ assert.match(css,/@media\(max-width:720px\)[\s\S]*?\.byte-arcade-v2/);
 });
