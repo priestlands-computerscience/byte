@@ -152,14 +152,17 @@ test('number conversion and arithmetic remain usable',()=>{
   el('#operation').value='sub';c.arithmetic();assert.match(el('#arithmeticResult').innerHTML,/00001000/);
 });
 
-test('four distinct arcade games integrate binary operations with gameplay',()=>{
+test('four distinct arcade games use question answers as gameplay actions',()=>{
  const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
- const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
- for(const title of ['Overflow','Carry Chain','Shift Sprint','Bit Heist'])assert.ok(games.includes(title));
- assert.match(games,/window\.BYTE_BUILD_BANK\(topic,/);
- assert.match(games,/filter\(q=>q&&typeof q\.id==='string'&&q\.subject===topic&&q\.year===year/);
- for(const action of ['ofire','ccommit','scross','hunlock'])assert.ok(games.includes(action));
- for(const selector of ['.overflow-field','.adder-columns','.sprint-track','.heist-map'])assert.ok(css.includes(selector));
+ for(const title of ['BYTE City Tycoon','Packet Panic','Dungeon of Logic','Circuit Crafter'])assert.ok(games.includes(title));
+ assert.match(games,/BYTE_BUILD_BANK\(subject\)/);
+ for(const action of ['data-clear','data-upgrade','data-demolish','data-build','data-launch','data-explore','data-next','data-part','data-cell','data-test'])assert.ok(games.includes(action));
+ assert.match(games,/function advanceGame\(\)/);
+ assert.match(games,/function reward\(\)/);
+ assert.match(games,/CITY CONTRACT/);
+ assert.match(games,/data-city-event/);
+ assert.match(games,/pendingClearIndex/);
+ assert.match(games,/pendingUpgradeIndex/);
  assert.doesNotMatch(games,/function ask\(|arcadeQuestionModal/);
 });
 test('timed quiz marks answers and saves its result',()=>{
@@ -412,16 +415,17 @@ test('wrong answers cannot exhaust attempts or lock practice questions',()=>{
 });
 
 
-test('BYTE arcade provides four distinct upgrade-driven games',()=>{
+test('BYTE arcade provides four distinct question-powered games',()=>{
  const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
- for(const title of ['Binary Factory','Byte Farm','Logic Defence','Shift Space'])assert.ok(games.includes(title),title);
- for(const action of ['data-produce','data-deliver','data-plant','data-harvest','data-wave','data-pulse','data-mine','data-sell'])assert.ok(games.includes(action),action);
- assert.match(games,/byte\.arcade\.save\.v3/);
- assert.match(games,/function upgrade\(i\)/);
- assert.match(games,/data-home/);
+ for(const title of ['BYTE City Tycoon','Packet Panic','Dungeon of Logic','Circuit Crafter'])assert.ok(games.includes(title),title);
+ for(const action of ['data-build','data-launch','data-explore','data-next','data-part','data-cell','data-test'])assert.ok(games.includes(action),action);
+ assert.match(games,/BYTE_BUILD_BANK\(subject\)/);
+ assert.match(games,/byte\.arcade\.v4/);
+ assert.match(games,/function buy\(i\)/);
+ assert.match(games,/window\.BYTE_ARCADE_GAME/);
 });
-test('arcade styling provides responsive game boards and upgrade shop',()=>{
+test('arcade styling provides responsive distinct game boards and upgrade shop',()=>{
  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
- for(const selector of ['.arcade-play-layout','.factory-line','.farm-grid','.defence-board','.space-field','.arcade-upgrade'])assert.ok(css.includes(selector),selector);
+ for(const selector of ['.arcade-play-layout','.city-board','.packet-board','.dungeon-map','.circuit-board','.arcade-upgrade'])assert.ok(css.includes(selector),selector);
  assert.match(css,/@media\(max-width:760px\)/);
 });
