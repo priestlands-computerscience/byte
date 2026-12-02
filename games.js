@@ -315,7 +315,7 @@ function act(a){
   if(a.startsWith('csum:')){const i=+a.split(':')[1];game.sumBits[i]=game.sumBits[i]===null?0:1-game.sumBits[i];renderCarry();return}
   if(a.startsWith('ccarry:')){const i=+a.split(':')[1];game.carryBits[i]=game.carryBits[i]===null?0:1-game.carryBits[i];renderCarry();return}
   if(a==='ccommit'){commitCarry();return}
-  if(a==='creset'){game.sumBits.fill(null);game.carryBits.fill(null);game.column=game.width-1;renderCarry();message('Working reset. Start from the rightmost column.');return}
+  if(a==='creset'){game.sumBits.fill(null);game.carryBits.fill(null);game.column=0;renderCarry();message('Working reset. Start from the rightmost column.');return}
   if(a.startsWith('slane:')){game.lane=clamp(+a.split(':')[1],0,2);renderSprintLive();return}
   if(a.startsWith('sbit:')){const i=+a.split(':')[1];game.register^=2**(game.width-1-i);renderSprintLive();return}
   if(a.startsWith('sshift:')){if(game.year<8)return;const old=game.register;if(a.endsWith('left'))game.register=(old*2)&game.max;else game.register=Math.floor(old/2);message(a.endsWith('left')&&old*2>game.max?'Left shift. The highest bit was lost.':'Register shifted.');renderSprintLive();return}
