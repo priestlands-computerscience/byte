@@ -52,7 +52,7 @@ function makeChallenge(year,topic,random){
   const width=YEARS[year].width, max=YEARS[year].max;
   const source=bank.length?bank[Math.floor(random()*bank.length)]:null;
   const a=Math.floor(random()*(max+1));
-  const b=Math.floor(random()*(Math.floor(max/2)+1));
+  const b=Math.floor(random()*(Math.min(max-a,Math.floor(max/2))+1));
   return {width,max,a,b,sourceId:source?.id||null,sourcePrompt:source?.prompt||null};
 }
 function recordCorrect(){
@@ -237,14 +237,14 @@ function updateCarry(dt){
 
 /* SHIFT SPRINT: choose lanes and manipulate a live register to clear gates. */
 function initSprint(){
-  game.register=Math.floor(game.random()*(game.max+1));game.lane=1;game.lives=3;game.distance=0;game.gate=makeGate();game.gateTimer=8;game.gates=0;game.speed=1;
+  game.register=Math.floor(game.random()*(game.max+1));game.selectedBit=0;game.lane=1;game.lives=3;game.distance=0;game.gate=makeGate();game.gateTimer=8;game.gates=0;game.speed=1;
 }
 function makeGate(){
   const target=Math.floor(game.random()*(game.max+1));
   return {target,lane:Math.floor(game.random()*3),kind:game.year>=9&&game.random()<.3?'mask':'exact',mask:game.year>=9?Math.max(1,Math.floor(game.random()*game.max)):0};
 }
 function renderSprint(){
-  $('#arcadeStage').innerHTML='<div class="sprint-panel panel"><div class="sprint-track"><div class="sprint-lanes">'+[0,1,2].map(i=>'<button type="button" class="sprint-lane '+(i===game.lane?'active':'')+'" data-arcade="slane:'+i+'"><span>LANE '+(i+1)+'</span></button>').join('')+'</div><div class="sprint-gate" id="sprintGate">TARGET '+binary(game.gate.target,game.width)+'<small>Lane '+(game.gate.lane+1)+'</small></div><div class="sprint-runner" id="sprintRunner">◆</div></div><div class="sprint-register"><p>LIVE REGISTER · <b id="sprintValue">'+binary(game.register,game.width)+' = '+game.register+'</b></p>'+bitButtons(game.register,game.width,'sbit:')+'</div><div class="sprint-actions">'+button('SHIFT LEFT ×2','sshift:left')+button('SHIFT RIGHT ÷2','sshift:right')+button('Flip selected bit','sflip')+button('Run gate','scross','button primary')+'</div><p class="muted">Choose the target lane, then flip bits or shift your register before the gate arrives. Left shift drops the highest bit if it overflows.</p></div>';
+  $('#arcadeStage').innerHTML='<div class="sprint-panel panel"><div class="sprint-track"><div class="sprint-lanes">'+[0,1,2].map(i=>'<button type="button" class="sprint-lane '+(i===game.lane?'active':'')+'" data-arcade="slane:'+i+'"><span>LANE '+(i+1)+'</span></button>').join('')+'</div><div class="sprint-gate" id="sprintGate">TARGET '+binary(game.gate.target,game.width)+'<small>Lane '+(game.gate.lane+1)+'</small></div><div class="sprint-runner" id="sprintRunner">◆</div></div><div class="sprint-register"><p>LIVE REGISTER · <b id="sprintValue">'+binary(game.register,game.width)+' = '+game.register+'</b></p>'+bitButtons(game.register,game.width,'sbit:')+'</div><div class="sprint-actions">'+button('SHIFT LEFT ×2','sshift:left')+button('SHIFT RIGHT ÷2','sshift:right')+button('Run gate','scross','button primary')+'</div><p class="muted">Choose the target lane, then flip bits or shift your register before the gate arrives. Left shift drops the highest bit if it overflows.</p></div>';
 }
 function renderSprintLive(){
   const v=$('#sprintValue');if(v)v.textContent=binary(game.register,game.width)+' = '+game.register;
@@ -325,7 +325,7 @@ function act(a){
   if(a.startsWith('slane:')){game.lane=clamp(+a.split(':')[1],0,2);renderSprintLive();return}
   if(a.startsWith('sbit:')){const i=+a.split(':')[1];game.register^=2**(game.width-1-i);renderSprintLive();return}
   if(a.startsWith('sshift:')){const old=game.register;if(a.endsWith('left'))game.register=(old*2)&game.max;else game.register=Math.floor(old/2);message(a.endsWith('left')&&old*2>game.max?'Left shift. The highest bit was lost.':'Register shifted.');renderSprintLive();return}
-  if(a==='sflip'){const i=Math.floor(game.random()*game.width);game.register^=2**i;renderSprintLive();return}
+  
   if(a==='scross'){crossGate();return}
   if(a.startsWith('hmove:')){const p=a.split(':');moveHeist(+p[1],+p[2]);return}
   if(a.startsWith('hbit:')){const i=+a.split(':')[1];game.register^=2**(game.width-1-i);renderHeistLive();return}
