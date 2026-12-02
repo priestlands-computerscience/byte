@@ -871,3 +871,21 @@ body.dark-mode .search-control input[type=search]{background:transparent!importa
 .city-plot.wild{background:rgba(95,119,83,.12);border-style:dashed}
 .city-plot.selected{outline:2px solid var(--accent);outline-offset:2px}
 .city-plot.empty{background:var(--paper)}
+
+
+/* Mobile navigation: keep links readable instead of squeezing them into icon-sized pills. */
+@media(max-width:760px){
+  .sidebar{display:block!important;min-width:0;overflow:hidden;padding:10px 12px!important}
+  .nav-section{display:block!important;min-width:0}
+  .sidebar .nav-caption{display:block!important;margin:0 0 6px 2px}
+  .sidebar-note{display:none!important}
+  .sidebar nav{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  .sidebar nav a{display:inline-flex!important;flex:0 0 auto!important;align-items:center;justify-content:flex-start;gap:8px!important;width:auto!important;min-width:max-content;min-height:40px;padding:6px 11px!important;white-space:nowrap;font-size:12px!important}
+  .sidebar nav .nav-icon{display:inline-flex!important;flex:0 0 25px!important;width:25px!important;height:25px!important;margin:0!important}
+  .sidebar nav .nav-icon svg{display:block;width:16px;height:16px}
+  .nav-tools{margin-top:7px;padding:0!important;border:0!important}
+}
+@media(max-width:420px){
+  .sidebar{padding-inline:9px!important}
+  .sidebar nav a{min-height:38px;padding-inline:9px!important}
+}
