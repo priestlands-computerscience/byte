@@ -381,6 +381,7 @@ window.BYTE_ARCADE_TESTS={
   binary,makeChallenge,
   fromBinary:value=>/^[01]+$/.test(String(value))?parseInt(value,2):NaN,
   validateAddition:(a,b,width,expected)=>Number.isInteger(a)&&Number.isInteger(b)&&Number.isInteger(expected)&&a>=0&&b>=0&&a<2**width&&b<2**width&&a+b===expected,
+  createChallenge:(year,topic,seed)=>makeChallenge(year,topic,rng(seed)),
   shiftLeft:(n,width)=>(n*2)&((2**width)-1),
   shiftRight:n=>Math.floor(n/2),
   yearConfig:YEARS
