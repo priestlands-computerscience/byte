@@ -160,6 +160,10 @@ test('four distinct arcade games use question answers as gameplay actions',()=>{
  assert.match(games,/function advanceGame\(\)/);
  assert.match(games,/function reward\(\)/);
  assert.match(games,/CITY CONTRACT/);
+ assert.match(games,/s\.packets=\[true,true,true\]/);
+ assert.match(games,/s\.floor\+\+;s\.room=0;makeDungeon\(s\)/);
+ assert.match(games,/Emergency respawn/);
+ assert.match(games,/if\(i>=s\.tiles\.length\)s\.tiles\[i\]=\{type:'wild'\}/);
  assert.match(games,/data-city-event/);
  assert.match(games,/pendingClearIndex/);
  assert.match(games,/pendingUpgradeIndex/);
