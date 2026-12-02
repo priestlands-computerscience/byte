@@ -709,3 +709,13 @@ body.dark-mode .search-control input[type=search]{background:transparent!importa
 .shift-current strong{font-size:clamp(20px,3vw,30px)}
 @media(max-width:760px){.arcade-game-grid{grid-template-columns:1fr}.town-layout,.farm-layout{grid-template-columns:1fr}.town-tools,.farm-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.town-tools h2,.farm-tools h2{grid-column:1/-1}}
 @media(max-width:520px){.arcade-toolbar{grid-template-columns:1fr 1fr}.arcade-toolbar label{grid-column:1/-1;grid-row:2}.arcade-level{justify-self:end}.arcade-stats{grid-template-columns:1fr 1fr}.town-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.town-plot{min-height:72px}.farm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.town-tools,.farm-tools{grid-template-columns:1fr}.shift-values{gap:8px;padding:12px}}
+
+/* Farm layout hardening: prevent legacy site grid rules from collapsing the field. */
+.byte-arcade .farm-layout{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(250px,.8fr)!important;align-items:start;width:100%;min-width:0}
+.byte-arcade .farm-field{display:block!important;width:100%;min-width:0;overflow:hidden}
+.byte-arcade .farm-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(145px,auto);gap:10px;width:100%;min-width:0}
+.byte-arcade .farm-bed{width:100%;min-width:0;min-height:145px}
+.byte-arcade .farm-tools{width:100%;min-width:0}
+.byte-arcade [data-games-home]{white-space:nowrap}
+@media(max-width:760px){.byte-arcade .farm-layout{grid-template-columns:minmax(0,1fr)!important}.byte-arcade .farm-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.byte-arcade .farm-tools h2{grid-column:1/-1}}
+@media(max-width:520px){.byte-arcade .farm-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(125px,auto)}.byte-arcade .farm-tools{grid-template-columns:minmax(0,1fr)}}
