@@ -435,8 +435,8 @@ test('arcade input and year-specific binary challenges are wired',()=>{
  assert.match(games,/addEventListener\('keydown'/);
  assert.match(games,/recordActivity\(5\)/);
  assert.match(games,/persist\(\)/);
- assert.match(games,/data-arcade="build:/);
- assert.match(games,/data-arcade="plot:/);
- assert.match(games,/data-arcade="shoot:/);
- assert.match(games,/data-arcade="answer:/);
+ assert.ok(games.includes("a.startsWith('build:')"));
+ assert.ok(games.includes("a.startsWith('plot:')"));
+ assert.ok(games.includes("a.startsWith('shoot:')"));
+ assert.ok(games.includes("a.startsWith('answer:')"));
 });
