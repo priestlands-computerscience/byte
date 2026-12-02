@@ -152,14 +152,13 @@ test('number conversion and arithmetic remain usable',()=>{
   el('#operation').value='sub';c.arithmetic();assert.match(el('#arithmeticResult').innerHTML,/00001000/);
 });
 
-test('four distinct arcade games integrate binary operations with gameplay',()=>{
+test('four distinct arcade games use question answers as gameplay actions',()=>{
  const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
- const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
- for(const title of ['Overflow','Carry Chain','Shift Sprint','Bit Heist'])assert.ok(games.includes(title));
- assert.match(games,/window\.BYTE_BUILD_BANK\(topic,/);
- assert.match(games,/filter\(q=>q&&typeof q\.id==='string'&&q\.subject===topic&&q\.year===year/);
- for(const action of ['ofire','ccommit','scross','hunlock'])assert.ok(games.includes(action));
- for(const selector of ['.overflow-field','.adder-columns','.sprint-track','.heist-map'])assert.ok(css.includes(selector));
+ for(const title of ['BYTE City Tycoon','Packet Panic','Dungeon of Logic','Circuit Crafter'])assert.ok(games.includes(title));
+ assert.match(games,/BYTE_BUILD_BANK\(subject\)/);
+ for(const action of ['data-build','data-launch','data-explore','data-next','data-part','data-cell','data-test'])assert.ok(games.includes(action));
+ assert.match(games,/function advanceGame\(\)/);
+ assert.match(games,/function reward\(\)/);
  assert.doesNotMatch(games,/function ask\(|arcadeQuestionModal/);
 });
 test('timed quiz marks answers and saves its result',()=>{
