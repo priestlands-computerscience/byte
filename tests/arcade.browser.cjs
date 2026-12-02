@@ -12,6 +12,7 @@ const path = require('node:path');
     const page=await browser.newPage({viewport:{width:1366,height:900}});
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
+    page.on('console',message=>{if(message.type()==='error')errors.push(message.text())});
     const base='http://127.0.0.1:8765/';
     async function start(id,year=10){
       await page.goto(base+'#games');
