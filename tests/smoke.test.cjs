@@ -159,6 +159,8 @@ test('four distinct arcade games use question answers as gameplay actions',()=>{
  for(const action of ['data-build','data-launch','data-explore','data-next','data-part','data-cell','data-test'])assert.ok(games.includes(action));
  assert.match(games,/function advanceGame\(\)/);
  assert.match(games,/function reward\(\)/);
+ assert.match(games,/CITY CONTRACT/);
+ assert.match(games,/data-city-event/);
  assert.doesNotMatch(games,/function ask\(|arcadeQuestionModal/);
 });
 test('timed quiz marks answers and saves its result',()=>{
