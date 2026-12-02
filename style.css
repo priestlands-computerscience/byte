@@ -719,3 +719,55 @@ body.dark-mode .search-control input[type=search]{background:transparent!importa
 .byte-arcade [data-games-home]{white-space:nowrap}
 @media(max-width:760px){.byte-arcade .farm-layout{grid-template-columns:minmax(0,1fr)!important}.byte-arcade .farm-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.byte-arcade .farm-tools h2{grid-column:1/-1}}
 @media(max-width:520px){.byte-arcade .farm-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(125px,auto)}.byte-arcade .farm-tools{grid-template-columns:minmax(0,1fr)}}
+
+/* BYTE Arcade v3: distinct tycoon game layouts. */
+.byte-arcade{max-width:1120px}
+.byte-arcade .arcade-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.byte-arcade .arcade-game-card{padding:22px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.byte-arcade .arcade-game-icon{font-size:38px}
+.byte-arcade .arcade-game-card h2{margin:0;font-size:20px}
+.byte-arcade .arcade-game-card p:not(.eyebrow){color:var(--muted);font-size:13px;line-height:1.6}
+.byte-arcade .arcade-toolbar{display:grid;grid-template-columns:auto minmax(180px,1fr) auto;gap:14px;align-items:end;margin:24px 0 12px}
+.byte-arcade .arcade-toolbar label{display:grid;gap:6px}
+.byte-arcade .arcade-level{font:11px 'DM Mono',monospace;color:var(--muted);padding:12px 0}
+.byte-arcade .arcade-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.byte-arcade .arcade-stats>.panel{padding:14px;min-width:0}
+.byte-arcade .arcade-stats strong{display:block;font-size:23px;overflow-wrap:anywhere}
+.byte-arcade .arcade-stats small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.byte-arcade .arcade-play-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,.8fr);gap:14px;align-items:start;margin-top:14px}
+.byte-arcade .arcade-playfield,.byte-arcade .arcade-shop{padding:20px;min-width:0}
+.byte-arcade .arcade-shop{display:flex;flex-direction:column;gap:9px}
+.byte-arcade .arcade-shop h2{font-size:17px;margin:0 0 5px}
+.byte-arcade .arcade-upgrade{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:5px;background:var(--glass);color:var(--ink);cursor:pointer}
+.byte-arcade .arcade-upgrade span{display:grid;gap:4px}
+.byte-arcade .arcade-upgrade b{font-size:12px}
+.byte-arcade .arcade-upgrade small,.byte-arcade .arcade-upgrade em{font-size:10px;color:var(--muted);font-style:normal}
+.byte-arcade .arcade-upgrade em{grid-column:1/-1}
+.byte-arcade .arcade-section-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.byte-arcade .arcade-section-head h2{font-size:17px}
+.byte-arcade .arcade-mission{padding:16px;margin:18px 0;background:var(--soft);border:1px solid var(--line);border-radius:5px}
+.byte-arcade .arcade-mission h3{margin:4px 0;font-size:18px}
+.byte-arcade .arcade-mission p:not(.eyebrow){font-size:12px;color:var(--muted);line-height:1.6}
+.byte-arcade .arcade-progress{height:9px;background:var(--line);border-radius:20px;overflow:hidden}
+.byte-arcade .arcade-progress span{display:block;height:100%;background:var(--success);transition:width .2s}
+.byte-arcade .arcade-action{margin:5px 8px 5px 0}
+.byte-arcade .arcade-feedback{min-height:22px;color:var(--muted);font-size:12px}
+.byte-arcade .factory-line{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:center;padding:28px 12px;background:var(--soft);border:1px solid var(--line);border-radius:5px}
+.byte-arcade .factory-machine{display:grid;justify-items:center;gap:8px;padding:15px 5px;border:1px solid var(--line);border-radius:5px;background:var(--paper);font-size:28px}
+.byte-arcade .factory-machine b{font-size:12px}.byte-arcade .factory-machine small{font-size:10px;color:var(--muted)}
+.byte-arcade .factory-belt{text-align:center;letter-spacing:3px;color:var(--muted);overflow:hidden}
+.byte-arcade .farm-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px}
+.byte-arcade .farm-bed{min-width:0;min-height:125px;padding:12px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:5px;background:var(--soft);text-align:center}
+.byte-arcade .farm-bed .crop{font-size:30px}.byte-arcade .farm-bed b{font-size:12px}.byte-arcade .farm-bed small{font-size:10px;color:var(--muted)}
+.byte-arcade .farm-bed button,.byte-arcade .arcade-seed{border:1px solid var(--line);border-radius:4px;padding:7px;background:var(--paper);color:var(--ink);cursor:pointer;font-size:11px}
+.byte-arcade .farm-bed.empty{color:var(--muted)}
+.byte-arcade .arcade-seed-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.byte-arcade .arcade-seed{display:grid;gap:4px}.byte-arcade .arcade-seed small{color:var(--muted)}
+.byte-arcade .defence-board{position:relative;display:grid;gap:15px;padding:20px;background:linear-gradient(135deg,#1c2b2b,#263c35);border-radius:6px;min-height:220px;color:#eaf2ec}
+.byte-arcade .defence-lane{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.byte-arcade .defence-tile{height:48px;border:1px solid #557166;border-radius:4px;background:#2b4439;display:grid;place-items:center}
+.byte-arcade .defence-enemies{display:flex;justify-content:space-around;font-size:25px;min-height:34px}
+.byte-arcade .server-core{display:grid;justify-items:center;font-size:28px}.byte-arcade .server-core b{font-size:11px}.byte-arcade .server-core small{font-size:11px}
+.byte-arcade .space-field{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:22px;background:radial-gradient(ellipse,#253b4b,#111c29);border-radius:6px;min-height:230px}
+.byte-arcade .asteroid{min-height:72px;border:1px solid #526475;border-radius:50%;background:radial-gradient(circle at 35% 30%,#788995,#344653 65%,#1b2935);color:#fff;font-size:29px;cursor:pointer;box-shadow:inset -8px -9px 16px #101c28}
+@media(max-width:760px){.byte-arcade .arcade-play-layout{grid-template-columns:minmax(0,1fr)}.byte-arcade .arcade-shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.byte-arcade .arcade-shop h2{grid-column:1/-1}}
+@media(max-width:520px){.byte-arcade .arcade-game-grid{grid-template-columns:1fr}.byte-arcade .arcade-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.byte-arcade .arcade-toolbar{grid-template-columns:1fr auto}.byte-arcade .arcade-toolbar label{grid-column:1/-1;grid-row:2}.byte-arcade .farm-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.byte-arcade .arcade-seed-row{grid-template-columns:repeat(2,minmax(0,1fr))}.byte-arcade .arcade-shop{grid-template-columns:1fr}.byte-arcade .space-field{grid-template-columns:repeat(3,minmax(0,1fr))}.byte-arcade .factory-line{grid-template-columns:1fr}.byte-arcade .factory-belt{transform:rotate(90deg)}}
