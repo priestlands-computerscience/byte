@@ -119,7 +119,7 @@ function hud(){
 }
 function drawHud(){const old=$('.arcade-hud');if(old&&game)old.outerHTML=hud()}
 function render(){
-  const controls='<div class="arcade-topline"><a class="button" href="#games">← Games</a><span>YEAR '+game.year+' · '+game.width+'-BIT REGISTER</span></div>'+hud()+'<div id="arcadeStage" class="arcade-stage"></div><p id="arcadeMessage" class="arcade-message" aria-live="polite">Build the right value to play.</p><div class="arcade-controls">'+<button id="arcadePause" type="button" class="button" data-arcade="pause">Pause</button> '+button('Restart','restart','button')+' '+button('Help','help','button')+'</div>';
+  const controls='<div class="arcade-topline"><a class="button" href="#games">← Games</a><span>YEAR '+game.year+' · '+game.width+'-BIT REGISTER</span></div>'+hud()+'<div id="arcadeStage" class="arcade-stage"></div><p id="arcadeMessage" class="arcade-message" aria-live="polite">Build the right value to play.</p><div class="arcade-controls">'+'<button id="arcadePause" type="button" class="button" data-arcade="pause">Pause</button> '+button('Restart','restart','button')+' '+button('Help','help','button')+'</div>';
   shell(GAMES[game.id].title,GAMES[game.id].desc,controls);
   if(game.id==='tycoon')renderOverflow();
   if(game.id==='blaster')renderCarry();
