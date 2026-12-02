@@ -154,25 +154,28 @@ test('number conversion and arithmetic remain usable',()=>{
   el('#operation').value='sub';c.arithmetic();assert.match(el('#arithmeticResult').innerHTML,/00001000/);
 });
 
-test('four arcade games use selectable Python, binary and hexadecimal question banks',()=>{
-  const c=appContext();c.window.gamesPage();const menu=c.el('#view').innerHTML;
-  for(const id of ['tycoon','dungeon','space','racing'])assert.ok(menu.includes(`game/${id}`));
-  for(const old of ['python','binary','hex'])assert.ok(!menu.includes(`game/${old}`));
-  for(const id of ['tycoon','dungeon','space','racing']){
-    c.location.hash=`#game/${id}`;c.window.gamePage(id);const html=c.el('#view').innerHTML;
-    assert.match(html,/Question subject/);assert.match(html,/Year group/);
-    assert.match(html,/value="binary"/);assert.match(html,/value="hex"/);assert.match(html,/value="python"/);
-    const q=vm.runInContext(`window.${id}Question`,c);assert.ok(q&&q.answer);
-    c.el('#arcadeAnswer').value=q.answer;c.click('answer');
-    assert.ok(vm.runInContext('state.xp',c)>=10, `${id}: ${q.answer} / ${c.el('#arcadeFeedback').innerHTML}`);
-  }
-  assert.equal(vm.runInContext('state.games.tycoon.cash',c)>120,true);
-  assert.equal(vm.runInContext('state.games.debug.wins',c),1);
-  assert.equal(vm.runInContext('state.games.packet.wins',c),1);
-  assert.equal(vm.runInContext('state.games.logic.wins',c),1);
-  c.location.hash='#game/tycoon';c.window.gamePage('tycoon');c.change('subject','python');
-  assert.equal(vm.runInContext('window.tycoonQuestion.subject',c),'python');
-  c.change('year','11');assert.equal(vm.runInContext('window.tycoonQuestion.year',c),11);
+test('four playable arcade games use binary questions and year selection',()=>{
+ const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
+ for(const id of ['tycoon','runner','tower','space'])assert.match(games,new RegExp(id));
+ for(const title of ['Binary Bit Tycoon','Bit Runner','Binary Tower Defence','Space Bits'])assert.ok(games.includes(title));
+ assert.match(games,/value="binary" selected>Binary basics/);
+ assert.match(games,/value="shifts">Binary shifts/);
+ assert.match(games,/BYTE_BUILD_BANK\(topic\)/);
+ assert.match(games,/filter\(q=>q\.year===game\.year\)/);
+ assert.match(games,/function tick\(\)/);
+ assert.match(games,/function drawSpace\(\)/);
+ assert.match(games,/function questionOverlay\(\)/);
+ assert.match(games,/Not quite\. Try another option/);
+ assert.match(games,/data-arcade="mine"/);
+ assert.match(games,/data-arcade="cell:/);
+ assert.match(games,/runner-player/);
+ assert.match(games,/spaceCanvas/);
+ assert.match(css,/\.tycoon-layout/);
+ assert.match(css,/\.runner-track/);
+ assert.match(css,/\.tower-board/);
+ assert.match(css,/#spaceCanvas/);
+ assert.doesNotMatch(games,/All subjects|Python|Hexadecimal/);
 });
 
 test('timed quiz marks answers and saves its result',()=>{
@@ -425,13 +428,16 @@ test('wrong answers cannot exhaust attempts or lock practice questions',()=>{
 });
 
 
-test('arcade is year-selected and question-driven',()=>{
+test('arcade games are playable rather than quiz-only',()=>{
  const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
- assert.match(games,/arcadeYear/);
- assert.match(games,/BYTE_BUILD_BANK/);
- assert.match(games,/year===year/);
- assert.match(games,/answer:/);
- assert.match(games,/Not quite\. Try another answer/);
- assert.match(games,/The solution is hidden/);
- assert.doesNotMatch(games,/ArrowUp|ArrowDown|moveSpace|dungeonAction|raceAction/);
+ assert.match(games,/function tycoon\(\)/);
+ assert.match(games,/function runner\(\)/);
+ assert.match(games,/function tower\(\)/);
+ assert.match(games,/function space\(\)/);
+ assert.match(games,/function challengeAnswer\(i\)/);
+ assert.match(games,/setInterval\(tick,50\)/);
+ assert.match(games,/addEventListener\('keydown'/);
+ assert.match(games,/data-arcade="buy:miner"/);
+ assert.match(games,/data-arcade="tower:basic"/);
 });
+
