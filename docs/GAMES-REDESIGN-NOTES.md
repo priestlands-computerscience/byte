@@ -11,7 +11,7 @@ All four BYTE games use the existing question bank and exact selected year group
 - **BYTE City Tycoon**: clear wilderness with questions, select a plot, purchase different building types, answer again to upgrade buildings, grow passive income, and keep expanding the city. Road-network upgrades continuously add more plots, with no final plot or building limit. Three-answer city contracts and random town events add repeatable goals and surprise rewards.
 - **Packet Panic**: select one of three network lanes, launch a wave of incoming packets, then answer questions to intercept packets. Clearing all three automatically starts the next wave, with rising difficulty and no final wave. Empty-lane answers cost network integrity; upgrades improve score and resilience.
 - **Dungeon of Logic**: clear repeating sequences of bug, treasure and boss rooms. Completing the exit generates the next floor indefinitely. Rooms award coins, while enemies reduce health. Spend coins on armour, a blade, a lucky charm or map fragments, and use medkits or emergency respawns to keep exploring.
-- **Circuit Crafter**: earn energy from correct answers, choose input, AND, OR and output components, then place them on the motherboard grid. Completing a valid circuit pays out and resets the board for another randomly arranged build cycle, with no circuit-count limit.
+- **Circuit Crafter**: earn energy from correct answers, choose input, AND, OR and output components, then place them on the motherboard grid. Completing a valid circuit pays out and resets the board for another build cycle, with no circuit-count limit.
 
 Wrong answers do not reveal the answer. They reset the streak and show the question's explanation as a hint, allowing another attempt.
 
