@@ -11,7 +11,7 @@ const defs=[
 ];
 let db={},active='',year=10,subject='binary',timer=null,question=null,selected=0,notice='';
 try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
-const fresh=id=>({cash:120,xp:0,level:1,streak:0,correct:0,answered:0,qIndex:0,buildings:[],tiles:Array(25).fill(null),wave:1,hp:100,score:0,combo:0,lane:1,packets:[],floor:1,room:0,heroHp:100,coins:0,inventory:[],map:[],energy:0,components:[],grid:Array(16).fill(null),powered:0});
+const fresh=id=>({cash:120,xp:0,level:1,up:[0,0,0,0],pendingPart:null,maxHp:100,damage:1,streak:0,correct:0,answered:0,qIndex:0,buildings:[],tiles:Array(25).fill(null),wave:1,hp:100,score:0,combo:0,lane:1,packets:[],floor:1,room:0,heroHp:100,coins:0,inventory:[],map:[],energy:0,components:[],grid:Array(16).fill(null),powered:0});
 function state(id=active){return db[id]||(db[id]=fresh(id))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}}
 function money(n){return '¢'+Math.floor(n).toLocaleString('en-GB')}
