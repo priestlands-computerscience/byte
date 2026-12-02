@@ -44,7 +44,7 @@ function seededValue(){return (Date.now()^Math.floor(Math.random()*0xffffffff))>
 function makeBank(year,topic){
   if(!window.BYTE_BUILD_BANK) return [];
   const key=year+':'+topic;
-  if(!bankByYear[key]) bankByYear[key]=window.BYTE_BUILD_BANK(topic,20261202+year).filter(q=>q.year===year&&typeof q.prompt==='string'&&q.prompt.trim()&&typeof q.answer==='string'&&q.answer.trim());
+  if(!bankByYear[key]) bankByYear[key]=window.BYTE_BUILD_BANK(topic,20261202+year).filter(q=>q&&typeof q.id==='string'&&q.subject===topic&&q.year===year&&typeof q.prompt==='string'&&q.prompt.trim()&&typeof q.answer==='string'&&q.answer.trim()&&typeof q.explanation==='string'&&q.explanation.trim());
   return bankByYear[key];
 }
 function makeChallenge(year,topic,random){
@@ -379,7 +379,8 @@ window.gamePage=id=>{
 };
 window.BYTE_ARCADE_TESTS={
   binary,makeChallenge,
-  validateAddition:(a,b,width)=>Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>=0&&a<2**width&&b<2**width&&a+b===a+b,
+  fromBinary:value=>/^[01]+$/.test(String(value))?parseInt(value,2):NaN,
+  validateAddition:(a,b,width,expected)=>Number.isInteger(a)&&Number.isInteger(b)&&Number.isInteger(expected)&&a>=0&&b>=0&&a<2**width&&b<2**width&&a+b===expected,
   shiftLeft:(n,width)=>(n*2)&((2**width)-1),
   shiftRight:n=>Math.floor(n/2),
   yearConfig:YEARS
