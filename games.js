@@ -195,7 +195,7 @@ function initCarry(){
 }
 function carryHtml(){
   const cols=Array.from({length:game.width},(_,i)=>{const col=game.width-1-i;return '<div class="adder-column '+(col===game.column?'active':'')+'"><small>'+2**col+'</small><b>'+((game.a>>col)&1)+' + '+((game.b>>col)&1)+'</b><span>Carry in: '+(col===0?0:game.carryBits[col-1]??'?')+'</span><button type="button" data-arcade="csum:'+col+'" class="adder-choice '+(game.sumBits[col]===null?'':'chosen')+'">SUM '+(game.sumBits[col]??'—')+'</button><button type="button" data-arcade="ccarry:'+col+'" class="adder-choice '+(game.carryBits[col]===null?'':'chosen')+'">CARRY '+(game.carryBits[col]??'—')+'</button></div>'}).join('');
-  return '<div class="carry-panel panel"><div class="carry-order"><div><span class="eyebrow">ACTIVE ORDER</span><h2>'+binary(game.a,game.width)+' + '+binary(game.b,game.width)+'</h2><p>Complete the adder from the least significant bit on the right.</p></div><div class="carry-deadline"><b>'+Math.ceil(game.deadline)+'</b><small>seconds</small></div></div><div class="adder-columns">'+cols+'</div><div class="carry-summary"><span>Current carry-in: '+game.carryIn+'</span><span>Heat: '+Math.round(game.heat)+'%</span><span>Result: '+game.sumBits.map(v=>v??'·').reverse().join('')+'</span></div><div class="carry-controls">'+button('Commit column','ccommit','button primary')+' '+button('Reset working','creset')+'</div><p class="muted">Choose SUM and CARRY for the highlighted column. For 0+0, choose sum 0 carry 0. For 1+1, choose sum 0 carry 1.</p></div>';
+  return '<div class="carry-panel panel"><div class="carry-order"><div><span class="eyebrow">ACTIVE ORDER</span><h2>'+binary(game.a,game.width)+' + '+binary(game.b,game.width)+'</h2><p>Complete the adder from the least significant bit on the right.</p></div><div class="carry-deadline"><b>'+Math.ceil(game.deadline)+'</b><small>seconds</small></div></div><div class="adder-columns">'+cols+'</div><div class="carry-summary"><span>Current carry-in: '+(game.column===0?0:game.carryBits[game.column-1]??'?')+'</span><span>Heat: '+Math.round(game.heat)+'%</span><span>Result: '+game.sumBits.map(v=>v??'·').reverse().join('')+'</span></div><div class="carry-controls">'+button('Commit column','ccommit','button primary')+' '+button('Reset working','creset')+'</div><p class="muted">Choose SUM and CARRY for the highlighted column. For 0+0, choose sum 0 carry 0. For 1+1, choose sum 0 carry 1.</p></div>';
 }
 function renderCarry(){if($('#arcadeStage'))$('#arcadeStage').innerHTML=carryHtml()}
 function carryExpected(col){
@@ -207,7 +207,7 @@ function commitCarry(){
   if(game.sumBits[col]===null||game.carryBits[col]===null){message('Set both the SUM and CARRY lamps before committing.');return}
   const sum=expected&1,carry=expected>=2?1:0;
   if(game.sumBits[col]!==sum||game.carryBits[col]!==carry){
-    game.heat=Math.min(100,game.heat+18);game.wrong++;game.combo=0;game.sumBits[col]=null;game.carryBits[col]=null;message('Spark! '+((game.a>>col)&1)+' + '+((game.b>>col)&1)+' + '+(col===game.width-1?0:game.carryBits[col+1]||0)+' gives SUM '+sum+', CARRY '+carry+'. Try this column again.');renderCarry();return;
+    game.heat=Math.min(100,game.heat+18);game.wrong++;game.combo=0;game.sumBits[col]=null;game.carryBits[col]=null;message('Spark! '+((game.a>>col)&1)+' + '+((game.b>>col)&1)+' + '+(col===0?0:game.carryBits[col-1]||0)+' gives SUM '+sum+', CARRY '+carry+'. Try this column again.');renderCarry();return;
   }
   game.score+=20+game.combo*3;game.combo++;game.correct++;game.column++;
   recordCorrect();
