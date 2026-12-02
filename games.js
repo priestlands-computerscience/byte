@@ -68,6 +68,8 @@ function home(){
   stop();
   const body='<section class="arcade-config panel"><div><label for="arcadeYear">Year group</label><select id="arcadeYear" class="arcade-select">'+[7,8,9,10,11].map(y=>'<option value="'+y+'" '+(y===10?'selected':'')+'>Year '+y+'</option>').join('')+'</select></div><div><label for="arcadeTopic">Topic</label><select id="arcadeTopic" class="arcade-select"><option value="binary">Binary basics and addition</option><option value="shifts">Binary shifts</option></select></div></section><div class="arcade-grid">'+Object.entries(GAMES).map(([id,g])=>'<article class="panel arcade-card"><div class="arcade-game-mark mark-'+id+'">'+g.mark+'</div><p class="eyebrow">BINARY ARCADE</p><h2>'+g.title+'</h2><p>'+g.desc+'</p><p class="arcade-card-meta">Personal best: '+bestScore(id,10)+'</p>'+button('Play game →','start:'+id,'button primary')+'</article>').join('')+'</div><p class="muted">Your year group changes register width, challenge complexity and assistance. Progress is saved on this device.</p>';
   shell('Four games. Four different challenges.','Choose a year group and play with binary, not through a separate quiz.',body);
+  $('#arcadeYear')?.addEventListener('change',()=>{const option=$('#arcadeTopic option[value="shifts"]');if(option){option.disabled=+$('#arcadeYear').value===7;if(option.disabled)$('#arcadeTopic').value='binary'}});
+  if(+$('#arcadeYear')?.value===7){const option=$('#arcadeTopic option[value="shifts"]');if(option)option.disabled=true}
 }
 function base(id){
   const year=clamp(Number($('#arcadeYear')?.value)||10,7,11),topic=$('#arcadeTopic')?.value==='shifts'?'shifts':'binary';
@@ -100,8 +102,8 @@ function loop(ts){
 function pause(){
   if(!game||game.over)return;
   game.paused=!game.paused;
-  if(game.paused){if(raf)cancelAnimationFrame(raf);raf=0;$('#arcadePause')?.replaceChildren(document.createTextNode('Resume'))}
-  else {lastFrame=0;raf=requestAnimationFrame(loop);$('#arcadePause')?.replaceChildren(document.createTextNode('Pause'))}
+  if(game.paused){if(raf)cancelAnimationFrame(raf);raf=0;const p=$('#arcadePause');if(p)p.textContent='Resume'}
+  else {lastFrame=0;raf=requestAnimationFrame(loop);const p=$('#arcadePause');if(p)p.textContent='Pause'}
 }
 function finish(won){
   if(!game||game.over)return;
@@ -117,7 +119,7 @@ function hud(){
 }
 function drawHud(){const old=$('.arcade-hud');if(old&&game)old.outerHTML=hud()}
 function render(){
-  const controls='<div class="arcade-topline"><a class="button" href="#games">← Games</a><span>YEAR '+game.year+' · '+game.width+'-BIT REGISTER</span></div>'+hud()+'<div id="arcadeStage" class="arcade-stage"></div><p id="arcadeMessage" class="arcade-message" aria-live="polite">Build the right value to play.</p><div class="arcade-controls">'+button('Pause','pause','button')+' '+button('Restart','restart','button')+' '+button('Help','help','button')+'</div>';
+  const controls='<div class="arcade-topline"><a class="button" href="#games">← Games</a><span>YEAR '+game.year+' · '+game.width+'-BIT REGISTER</span></div>'+hud()+'<div id="arcadeStage" class="arcade-stage"></div><p id="arcadeMessage" class="arcade-message" aria-live="polite">Build the right value to play.</p><div class="arcade-controls">'+<button id="arcadePause" type="button" class="button" data-arcade="pause">Pause</button> '+button('Restart','restart','button')+' '+button('Help','help','button')+'</div>';
   shell(GAMES[game.id].title,GAMES[game.id].desc,controls);
   if(game.id==='tycoon')renderOverflow();
   if(game.id==='blaster')renderCarry();
@@ -199,7 +201,7 @@ function updateOverflowFrame(dt){
 function initCarry(){
   const c=makeChallenge(game.year,'binary',game.random);
   game.a=c.a;game.b=c.b;game.width=game.year===7?4:8;game.max=(2**game.width)-1;
-  game.column=game.width-1;game.carryIn=0;game.sumBits=Array(game.width).fill(null);game.carryBits=Array(game.width).fill(null);game.heat=0;game.orders=0;game.deadline=35;game.orderTarget=game.a+game.b;game.orderMax=game.max;
+  game.column=game.width-1;game.carryIn=0;game.sumBits=Array(game.width).fill(null);game.carryBits=Array(game.width).fill(null);game.heat=0;game.orders=0;game.missedOrders=0;game.deadline=35;game.orderTarget=game.a+game.b;game.orderMax=game.max;
 }
 function carryHtml(){
   const cols=Array.from({length:game.width},(_,i)=>{const col=game.width-1-i;return '<div class="adder-column '+(col===game.column?'active':'')+'"><small>'+2**i+'</small><b>'+((game.a>>i)&1)+' + '+((game.b>>i)&1)+'</b><span>Carry in: '+(col===game.width-1?0:game.carryBits[col+1]??'?')+'</span><button type="button" data-arcade="csum:'+col+'" class="adder-choice '+(game.sumBits[col]===null?'':'chosen')+'">SUM '+(game.sumBits[col]??'—')+'</button><button type="button" data-arcade="ccarry:'+col+'" class="adder-choice '+(game.carryBits[col]===null?'':'chosen')+'">CARRY '+(game.carryBits[col]??'—')+'</button></div>'}).join('');
@@ -229,8 +231,8 @@ function commitCarry(){
   renderCarry();drawHud();
 }
 function updateCarry(dt){
-  game.deadline-=dt;game.heat=Math.max(0,game.heat-dt*1.4);
-  if(game.deadline<=0){game.wrong++;game.combo=0;game.deadline=35;game.a=Math.floor(game.random()*(game.max+1));game.b=Math.floor(game.random()*(game.max+1));game.orderTarget=game.a+game.b;game.column=game.width-1;game.sumBits.fill(null);game.carryBits.fill(null);message('Order expired. New order loaded.')}
+  game.deadline-=dt*(game.heat>=100?2:1);game.heat=Math.max(0,game.heat-dt*1.4);
+  if(game.deadline<=0){game.wrong++;game.missedOrders++;game.combo=0;if(game.missedOrders>=3){finish(false);return}game.deadline=35;game.a=Math.floor(game.random()*(game.max+1));game.b=Math.floor(game.random()*(game.max+1));game.orderTarget=game.a+game.b;game.column=game.width-1;game.sumBits.fill(null);game.carryBits.fill(null);message('Order expired. New order loaded.')}
   const d=$('.carry-deadline b');if(d)d.textContent=Math.ceil(game.deadline);
   const h=$('.carry-summary');if(h)h.children[1].textContent='Heat: '+Math.round(game.heat)+'%';
 }
@@ -244,7 +246,7 @@ function makeGate(){
   return {target,lane:Math.floor(game.random()*3),kind:game.year>=9&&game.random()<.3?'mask':'exact',mask:game.year>=9?Math.max(1,Math.floor(game.random()*game.max)):0};
 }
 function renderSprint(){
-  $('#arcadeStage').innerHTML='<div class="sprint-panel panel"><div class="sprint-track"><div class="sprint-lanes">'+[0,1,2].map(i=>'<button type="button" class="sprint-lane '+(i===game.lane?'active':'')+'" data-arcade="slane:'+i+'"><span>LANE '+(i+1)+'</span></button>').join('')+'</div><div class="sprint-gate" id="sprintGate">TARGET '+binary(game.gate.target,game.width)+'<small>Lane '+(game.gate.lane+1)+'</small></div><div class="sprint-runner" id="sprintRunner">◆</div></div><div class="sprint-register"><p>LIVE REGISTER · <b id="sprintValue">'+binary(game.register,game.width)+' = '+game.register+'</b></p>'+bitButtons(game.register,game.width,'sbit:')+'</div><div class="sprint-actions">'+button('SHIFT LEFT ×2','sshift:left')+button('SHIFT RIGHT ÷2','sshift:right')+button('Run gate','scross','button primary')+'</div><p class="muted">Choose the target lane, then flip bits or shift your register before the gate arrives. Left shift drops the highest bit if it overflows.</p></div>';
+  $('#arcadeStage').innerHTML='<div class="sprint-panel panel"><div class="sprint-track"><div class="sprint-lanes">'+[0,1,2].map(i=>'<button type="button" class="sprint-lane '+(i===game.lane?'active':'')+'" data-arcade="slane:'+i+'"><span>LANE '+(i+1)+'</span></button>').join('')+'</div><div class="sprint-gate" id="sprintGate">TARGET '+binary(game.gate.target,game.width)+'<small>Lane '+(game.gate.lane+1)+'</small></div><div class="sprint-runner" id="sprintRunner">◆</div></div><div class="sprint-register"><p>LIVE REGISTER · <b id="sprintValue">'+binary(game.register,game.width)+' = '+game.register+'</b></p>'+bitButtons(game.register,game.width,'sbit:')+'</div><div class="sprint-actions">'+(game.year>=8?button('SHIFT LEFT ×2','sshift:left')+button('SHIFT RIGHT ÷2','sshift:right'):'')+button('Run gate','scross','button primary')+'</div><p class="muted">Choose the target lane, then flip bits or shift your register before the gate arrives. Left shift drops the highest bit if it overflows.</p></div>';
 }
 function renderSprintLive(){
   const v=$('#sprintValue');if(v)v.textContent=binary(game.register,game.width)+' = '+game.register;
@@ -270,7 +272,7 @@ function updateSprint(dt){
 
 /* BIT HEIST: navigate a deterministic vault and physically toggle floor plates. */
 function initHeist(){
-  game.health=3;game.x=1;game.y=1;game.moves=0;game.loot=0;game.room=1;game.register=0;game.lockTarget=9;game.lockOpen=false;game.map=[
+  game.health=3;game.x=1;game.y=1;game.moves=0;game.loot=0;game.room=1;game.register=0;game.lockTarget=9;game.lockOpen=false;game.guardPath=[[5,1],[6,1],[7,1],[7,2],[7,3],[7,4],[6,4],[5,4]];game.guardIndex=0;game.guardTimer=0;game.map=[
     [1,1,1,1,1,1,1,1,1],
     [1,0,0,0,1,0,0,0,1],
     [1,0,1,0,1,0,1,0,1],
@@ -282,7 +284,7 @@ function initHeist(){
   game.lockTarget=game.year===7?9:game.year===8?37:173;
 }
 function renderHeist(){
-  const map=game.map.map((row,y)=>row.map((v,x)=>'<button type="button" class="heist-tile '+(v===1?'wall':v===2?'exit':v===3?'lock':'floor')+'" data-arcade="hmove:'+x+':'+y+'" '+(v===1?'disabled':'')+'>'+(x===game.x&&y===game.y?'●':v===2?'EXIT':v===3?(game.lockOpen?'OPEN':'LOCK'):'')+'</button>').join('')).join('');
+  const guard=game.guardPath[game.guardIndex];const map=game.map.map((row,y)=>row.map((v,x)=>'<button type="button" class="heist-tile '+(v===1?'wall':v===2?'exit':v===3?'lock':'floor')+(guard[0]===x&&guard[1]===y?' guard':'')+'" data-arcade="hmove:'+x+':'+y+'" '+(v===1?'disabled':'')+'>'+(x===game.x&&y===game.y?'●':guard[0]===x&&guard[1]===y?'G':v===2?'EXIT':v===3?(game.lockOpen?'OPEN':'LOCK'):'')+'</button>').join('')).join('');
   $('#arcadeStage').innerHTML='<div class="heist-layout"><div class="heist-map">'+map+'</div><aside class="panel heist-side"><p class="eyebrow">VAULT LOCK</p><h2>Build '+game.lockTarget+'</h2><p>Toggle the floor plates to make the target value. Move with WASD or tap a tile.</p><div class="heist-value" id="heistValue">'+binary(game.register,game.width)+' = '+game.register+'</div>'+bitButtons(game.register,game.width,'hbit:')+button('Unlock door','hunlock','button primary arcade-wide')+button('Collect loot','hloot','button arcade-wide')+'<p class="muted">Each plate represents a place value. Set the correct bits to open the lock.</p></aside></div>';
 }
 function renderHeistLive(){
@@ -300,7 +302,7 @@ function unlockHeist(){
   if(game.register!==game.lockTarget){game.wrong++;game.combo=0;message('Lock rejected '+binary(game.register,game.width)+'. Target: '+binary(game.lockTarget,game.width)+'. Keep adjusting the plates.');return}
   game.lockOpen=true;game.combo++;game.correct++;game.score+=150;game.loot+=50;recordCorrect();message('Lock open. The exit route is clear.');renderHeist();drawHud();
 }
-function updateHeist(dt){game.elapsed+=0;}
+function updateHeist(dt){game.guardTimer+=dt;if(game.guardTimer>=2.1){game.guardTimer=0;game.guardIndex=(game.guardIndex+1)%game.guardPath.length;const guard=game.guardPath[game.guardIndex];if(guard[0]===game.x&&guard[1]===game.y){game.health--;game.combo=0;game.x=1;game.y=1;message('The guard caught you. You escaped back to the entrance, but lost a health point.');if(game.health<=0){finish(false);return}}renderHeist();drawHud()}}
 
 /* Shared update and input routing. */
 function update(dt){
@@ -324,7 +326,7 @@ function act(a){
   if(a==='creset'){game.sumBits.fill(null);game.carryBits.fill(null);game.column=game.width-1;renderCarry();message('Working reset. Start from the rightmost column.');return}
   if(a.startsWith('slane:')){game.lane=clamp(+a.split(':')[1],0,2);renderSprintLive();return}
   if(a.startsWith('sbit:')){const i=+a.split(':')[1];game.register^=2**(game.width-1-i);renderSprintLive();return}
-  if(a.startsWith('sshift:')){const old=game.register;if(a.endsWith('left'))game.register=(old*2)&game.max;else game.register=Math.floor(old/2);message(a.endsWith('left')&&old*2>game.max?'Left shift. The highest bit was lost.':'Register shifted.');renderSprintLive();return}
+  if(a.startsWith('sshift:')){if(game.year<8)return;const old=game.register;if(a.endsWith('left'))game.register=(old*2)&game.max;else game.register=Math.floor(old/2);message(a.endsWith('left')&&old*2>game.max?'Left shift. The highest bit was lost.':'Register shifted.');renderSprintLive();return}
   
   if(a==='scross'){crossGate();return}
   if(a.startsWith('hmove:')){const p=a.split(':');moveHeist(+p[1],+p[2]);return}
@@ -354,7 +356,7 @@ function keydown(e){
     if(k==='arrowleft'||k==='a')game.lane=clamp(game.lane-1,0,2);
     if(k==='arrowright'||k==='d')game.lane=clamp(game.lane+1,0,2);
     if(k>='1'&&k<='8'){const i=+k-1;if(i<game.width)act('sbit:'+i)}
-    if(k==='q')act('sshift:left');if(k==='e')act('sshift:right');
+    if(game.year>=8){if(k==='q')act('sshift:left');if(k==='e')act('sshift:right')}
     if(k===' '){e.preventDefault();crossGate()}renderSprintLive();
   }
   if(game.id==='dungeon'){
