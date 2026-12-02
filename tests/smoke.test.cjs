@@ -479,3 +479,34 @@ test('arcade stylesheet is scoped and includes responsive game layouts',()=>{
  for(const selector of ['.overflow-field','.adder-columns','.sprint-track','.heist-map','.bit-switch'])assert.ok(css.includes(selector),selector);
  assert.match(css,/@media\(max-width:720px\)[\s\S]*?\.byte-arcade-v2/);
 });
+
+
+test('arcade binary arithmetic and seeded challenges are correct and bounded',()=>{
+ const source=fs.readFileSync(path.join(root,'games.js'),'utf8');
+ const context={
+  window:{BYTE_BUILD_BANK:()=>[] ,addEventListener:()=>{}},
+  document:{addEventListener:()=>{},hidden:false},
+  localStorage:{getItem:()=>null,setItem:()=>{}},
+  location:{hash:'#games'},
+  requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},
+  Math,Date,Number,JSON,console
+ };
+ vm.createContext(context);
+ vm.runInContext(source,context);
+ const api=context.window.BYTE_ARCADE_TESTS;
+ assert.equal(api.binary(13,4),'1101');
+ assert.equal(api.fromBinary('1101'),13);
+ assert.ok(Number.isNaN(api.fromBinary('1201')));
+ assert.equal(api.shiftLeft(9,4),2);
+ assert.equal(api.shiftRight(9),4);
+ assert.equal(api.validateAddition(7,8,4,15),true);
+ assert.equal(api.validateAddition(7,8,4,14),false);
+ for(const year of [7,8,9,10,11]){
+  const a=api.createChallenge(year,'binary',12345);
+  const b=api.createChallenge(year,'binary',12345);
+  assert.equal(a.a,b.a);
+  assert.equal(a.b,b.b);
+  assert.ok(a.a>=0&&a.a<=api.yearConfig[year].max);
+  assert.ok(a.b>=0&&a.b<=api.yearConfig[year].max-a.a);
+ }
+});
