@@ -232,7 +232,7 @@ function commitCarry(){
 }
 function updateCarry(dt){
   game.deadline-=dt*(game.heat>=100?2:1);game.heat=Math.max(0,game.heat-dt*1.4);
-  if(game.deadline<=0){game.wrong++;game.missedOrders++;game.combo=0;if(game.missedOrders>=3){finish(false);return}game.deadline=35;game.a=Math.floor(game.random()*(game.max+1));game.b=Math.floor(game.random()*(game.max+1));game.orderTarget=game.a+game.b;game.column=game.width-1;game.sumBits.fill(null);game.carryBits.fill(null);message('Order expired. New order loaded.')}
+  if(game.deadline<=0){game.wrong++;game.missedOrders++;game.combo=0;if(game.missedOrders>=3){finish(false);return}game.deadline=35;const next=makeChallenge(game.year,'binary',game.random);game.a=next.a;game.b=next.b;game.orderTarget=game.a+game.b;game.column=game.width-1;game.sumBits.fill(null);game.carryBits.fill(null);message('Order expired. New order loaded.')}
   const d=$('.carry-deadline b');if(d)d.textContent=Math.ceil(game.deadline);
   const h=$('.carry-summary');if(h)h.children[1].textContent='Heat: '+Math.round(game.heat)+'%';
 }
@@ -275,7 +275,7 @@ function initHeist(){
   game.health=3;game.x=1;game.y=1;game.moves=0;game.loot=0;game.room=1;game.register=0;game.lockTarget=9;game.lockOpen=false;game.guardPath=[[5,1],[6,1],[7,1],[7,2],[7,3],[7,4],[6,4],[5,4]];game.guardIndex=0;game.guardTimer=0;game.map=[
     [1,1,1,1,1,1,1,1,1],
     [1,0,0,0,1,0,0,0,1],
-    [1,0,1,0,1,0,1,0,1],
+    [1,0,1,0,1,5,1,0,1],
     [1,0,1,3,0,0,1,0,1],
     [1,0,0,0,1,0,0,0,1],
     [1,1,1,0,0,0,1,2,1],
@@ -284,8 +284,8 @@ function initHeist(){
   game.lockTarget=game.year===7?9:game.year===8?37:173;
 }
 function renderHeist(){
-  const guard=game.guardPath[game.guardIndex];const map=game.map.map((row,y)=>row.map((v,x)=>'<button type="button" class="heist-tile '+(v===1?'wall':v===2?'exit':v===3?'lock':'floor')+(guard[0]===x&&guard[1]===y?' guard':'')+'" data-arcade="hmove:'+x+':'+y+'" '+(v===1?'disabled':'')+'>'+(x===game.x&&y===game.y?'●':guard[0]===x&&guard[1]===y?'G':v===2?'EXIT':v===3?(game.lockOpen?'OPEN':'LOCK'):'')+'</button>').join('')).join('');
-  $('#arcadeStage').innerHTML='<div class="heist-layout"><div class="heist-map">'+map+'</div><aside class="panel heist-side"><p class="eyebrow">VAULT LOCK</p><h2>Build '+game.lockTarget+'</h2><p>Toggle the floor plates to make the target value. Move with WASD or tap a tile.</p><div class="heist-value" id="heistValue">'+binary(game.register,game.width)+' = '+game.register+'</div>'+bitButtons(game.register,game.width,'hbit:')+button('Unlock door','hunlock','button primary arcade-wide')+button('Collect loot','hloot','button arcade-wide')+'<p class="muted">Each plate represents a place value. Set the correct bits to open the lock.</p></aside></div>';
+  const guard=game.guardPath[game.guardIndex];const map=game.map.map((row,y)=>row.map((v,x)=>'<button type="button" class="heist-tile '+(v===1?'wall':v===2?'exit':v===3?'lock':'floor')+(guard[0]===x&&guard[1]===y?' guard':'')+'" data-arcade="hmove:'+x+':'+y+'" '+(v===1?'disabled':'')+'>'+(x===game.x&&y===game.y?'●':guard[0]===x&&guard[1]===y?'G':v===2?'EXIT':v===3?(game.lockOpen?'OPEN':'LOCK'):v===5?'LOOT':'')+'</button>').join('')).join('');
+  $('#arcadeStage').innerHTML='<div class="heist-layout"><div class="heist-map">'+map+'</div><aside class="panel heist-side"><p class="eyebrow">VAULT LOCK</p><h2>Build '+game.lockTarget+'</h2><p>Toggle the floor plates to make the target value. Move with WASD or tap a tile.</p><div class="heist-value" id="heistValue">'+binary(game.register,game.width)+' = '+game.register+'</div>'+bitButtons(game.register,game.width,'hbit:')+button('Unlock door','hunlock','button primary arcade-wide')+'<p class="muted">Each plate represents a place value. Set the correct bits to open the lock.</p></aside></div>';
 }
 function renderHeistLive(){
   const v=$('#heistValue');if(v)v.textContent=binary(game.register,game.width)+' = '+game.register;
@@ -295,10 +295,12 @@ function moveHeist(x,y){
   if(Math.abs(x-game.x)+Math.abs(y-game.y)!==1){message('Move one tile at a time.');return}
   const tile=game.map[y]?.[x];if(tile===undefined||tile===1)return;
   if(tile===3&&!game.lockOpen){game.x=x;game.y=y;message('The lock is waiting. Build the target with the bit controls.');renderHeist();return}
+  if(tile===5){game.loot+=100;game.score+=100;game.map[y][x]=0;game.x=x;game.y=y;message('Vault data collected. +100 points.');renderHeist();drawHud();return}
   if(tile===2){if(game.lockOpen){game.score+=game.loot+200;game.correct++;finish(true)}else message('The exit is sealed. Open the lock first.');return}
   game.x=x;game.y=y;game.moves++;renderHeist();
 }
 function unlockHeist(){
+  if(game.x!==3||game.y!==3){message('Move onto the locked door before operating its keypad.');return}
   if(game.register!==game.lockTarget){game.wrong++;game.combo=0;message('Lock rejected '+binary(game.register,game.width)+'. Target: '+binary(game.lockTarget,game.width)+'. Keep adjusting the plates.');return}
   game.lockOpen=true;game.combo++;game.correct++;game.score+=150;game.loot+=50;recordCorrect();message('Lock open. The exit route is clear.');renderHeist();drawHud();
 }
@@ -332,7 +334,7 @@ function act(a){
   if(a.startsWith('hmove:')){const p=a.split(':');moveHeist(+p[1],+p[2]);return}
   if(a.startsWith('hbit:')){const i=+a.split(':')[1];game.register^=2**(game.width-1-i);renderHeistLive();return}
   if(a==='hunlock'){unlockHeist();return}
-  if(a==='hloot'){game.loot+=25;game.score+=25;message('Loot collected. Keep moving to the exit.');drawHud();return}
+  
 }
 function keydown(e){
   if(!game||game.over)return;
