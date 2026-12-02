@@ -148,17 +148,7 @@ function renderOverflow(){
 function packetHtml(){
   return (game?.packets||[]).map(p=>'<div class="overflow-packet" style="left:'+(10+p.lane*20)+'%;top:'+p.y+'%" title="Packet">'+(p.display==='binary'?binary(p.value,game.width):p.value)+'</div>').join('');
 }
-function updateOverflow(dt){
-  game.spawn+=dt;
-  const interval=Math.max(.45,YEARS[game.year].interval/1000-Math.min(0.45,game.wave*.04));
-  if(game.spawn>=interval&&game.packets.length<7){game.spawn=0;spawnPacket()}
-  for(const p of game.packets)p.y+=dt*(7+game.wave*1.3);
-  const leaked=game.packets.filter(p=>p.y>=91);
-  if(leaked.length){game.core-=leaked.length;game.packets=game.packets.filter(p=>p.y<91);game.combo=0;message('A packet reached the core. Protect the lanes.')}
-  if(game.core<=0){finish(false);return}
-  if(game.correct>0&&game.correct%12===0&&game.correct!==game.lastWave){game.wave++;game.lastWave=game.correct;message('Wave '+game.wave+'! Packets are moving faster.')}
-  renderOverflowLive();
-}
+
 function renderOverflowLive(){
   const p=$('#overflowPackets');if(p)p.innerHTML=packetHtml();
   const v=$('#overflowValue');if(v)v.textContent=binary(game.register,game.width)+' = '+game.register;
