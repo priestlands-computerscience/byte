@@ -34,7 +34,7 @@ function appContext(){
     });
     return req;
   }};
-  const context={console,document,location:{hash:'#home'},crypto:webcrypto,indexedDB,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},TextEncoder,TextDecoder,Blob,URL:{createObjectURL:b=>(downloaded=b,'blob:test'),revokeObjectURL(){}},URLSearchParams,atob,btoa,setTimeout:()=>0,setInterval:()=>1,clearInterval(){},navigator:{clipboard:{writeText:async()=>{}}},window:{addEventListener(){},confirm:()=>true,prompt:()=>'',matchMedia:()=>({matches:false,addEventListener(){}})}};
+  const context={console,document,location:{hash:'#home'},crypto:webcrypto,indexedDB,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},TextEncoder,TextDecoder,Blob,URL:{createObjectURL:b=>(downloaded=b,'blob:test'),revokeObjectURL(){}},URLSearchParams,atob,btoa,setTimeout:()=>0,clearTimeout(){},setInterval:()=>1,clearInterval(){},requestAnimationFrame:()=>1,cancelAnimationFrame(){},navigator:{clipboard:{writeText:async()=>{}}},window:{addEventListener(){},confirm:()=>true,prompt:()=>'',matchMedia:()=>({matches:false,addEventListener(){}})}};
   Object.assign(context,context.window);context.window=context;vm.createContext(context);
   for(const file of ['question-bank.js','games.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
   context.el=el;
@@ -154,31 +154,16 @@ test('number conversion and arithmetic remain usable',()=>{
   el('#operation').value='sub';c.arithmetic();assert.match(el('#arithmeticResult').innerHTML,/00001000/);
 });
 
-test('four distinct arcade games integrate binary questions with gameplay',()=>{
+test('four distinct arcade games integrate binary operations with gameplay',()=>{
  const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
- for(const title of ['Byte City Tycoon','Binary Blaster','Firewall Defence','Binary Dungeon'])assert.ok(games.includes(title));
- assert.match(games,/value="binary" selected>Binary basics/);
- assert.match(games,/value="shifts">Binary shifts/);
- assert.match(games,/BYTE_BUILD_BANK\(g\.topic\)/);
- assert.match(games,/filter\(q=>q\.year===g\.year\)/);
- assert.match(games,/function ask\(kind\)/);
- assert.match(games,/function answer\(i\)/);
- assert.match(games,/function tick\(\)/);
- assert.match(games,/function move\(dx,dy\)/);
- assert.match(games,/function spawnTargets\(\)/);
- assert.match(games,/function makeMap\(\)/);
- assert.match(games,/function tycoon\(\)/);
- assert.match(games,/function blaster\(\)/);
- assert.match(games,/function defence\(\)/);
- assert.match(games,/function dungeon\(\)/);
- assert.match(css,/\.tycoon-city/);
- assert.match(css,/\.blaster-field/);
- assert.match(css,/\.defence-board/);
- assert.match(css,/\.dungeon-map/);
- assert.doesNotMatch(games,/All subjects|Python|Hexadecimal/);
+ for(const title of ['Overflow','Carry Chain','Shift Sprint','Bit Heist'])assert.ok(games.includes(title));
+ assert.match(games,/window\.BYTE_BUILD_BANK\(topic,/);
+ assert.match(games,/filter\(q=>q&&typeof q\.id==='string'&&q\.subject===topic&&q\.year===year/);
+ for(const action of ['ofire','ccommit','scross','hunlock'])assert.ok(games.includes(action));
+ for(const selector of ['.overflow-field','.adder-columns','.sprint-track','.heist-map'])assert.ok(css.includes(selector));
+ assert.doesNotMatch(games,/function ask\(|arcadeQuestionModal/);
 });
-
 test('timed quiz marks answers and saves its result',()=>{
   const c=appContext();c.el('#timedSubject').value='python';c.el('#timedYear').value='7';c.beginTimedQuiz();
   const q=vm.runInContext('activeTimed.questions[0]',c);c.el('#timedAnswer').value=q.answer;c.answerTimedQuestion();
@@ -444,8 +429,8 @@ test('arcade binary engine uses bounded year-specific registers and deterministi
  assert.match(games,/8:\{width:8,max:255/);
  assert.match(games,/function rng\(seed\)/);
  assert.match(games,/function makeChallenge\(year,topic,random\)/);
- assert.match(games,/function binary\(n,w\)/);
- assert.match(games,/function bits\(n\)/);
+ assert.match(games,/const binary=\(n,w\)=>/);
+ assert.match(games,/const bits=n=>/);
  assert.match(games,/shiftLeft:\(n,width\)=>\(n\*2\)&/);
  assert.match(games,/shiftRight:n=>Math\.floor\(n\/2\)/);
 });
