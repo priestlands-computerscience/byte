@@ -154,27 +154,28 @@ test('number conversion and arithmetic remain usable',()=>{
   el('#operation').value='sub';c.arithmetic();assert.match(el('#arithmeticResult').innerHTML,/00001000/);
 });
 
-test('four playable arcade games use binary questions and year selection',()=>{
+test('four distinct arcade games integrate binary questions with gameplay',()=>{
  const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
- for(const id of ['tycoon','runner','tower','space'])assert.match(games,new RegExp(id));
- for(const title of ['Binary Bit Tycoon','Bit Runner','Binary Tower Defence','Space Bits'])assert.ok(games.includes(title));
+ for(const title of ['Byte City Tycoon','Binary Blaster','Firewall Defence','Binary Dungeon'])assert.ok(games.includes(title));
  assert.match(games,/value="binary" selected>Binary basics/);
  assert.match(games,/value="shifts">Binary shifts/);
- assert.match(games,/BYTE_BUILD_BANK\(topic\)/);
- assert.match(games,/filter\(q=>q\.year===game\.year\)/);
+ assert.match(games,/BYTE_BUILD_BANK\(g\.topic\)/);
+ assert.match(games,/filter\(q=>q\.year===g\.year\)/);
+ assert.match(games,/function ask\(kind\)/);
+ assert.match(games,/function answer\(i\)/);
  assert.match(games,/function tick\(\)/);
- assert.match(games,/function drawSpace\(\)/);
- assert.match(games,/function questionOverlay\(\)/);
- assert.match(games,/Not quite\. Try another option/);
- assert.ok(games.includes("'mine'"));
- assert.ok(games.includes("'cell:"));
- assert.match(games,/runner-player/);
- assert.match(games,/spaceCanvas/);
- assert.match(css,/\.tycoon-layout/);
- assert.match(css,/\.runner-track/);
- assert.match(css,/\.tower-board/);
- assert.match(css,/#spaceCanvas/);
+ assert.match(games,/function move\(dx,dy\)/);
+ assert.match(games,/function spawnTargets\(\)/);
+ assert.match(games,/function makeMap\(\)/);
+ assert.match(games,/function tycoon\(\)/);
+ assert.match(games,/function blaster\(\)/);
+ assert.match(games,/function defence\(\)/);
+ assert.match(games,/function dungeon\(\)/);
+ assert.match(css,/\.tycoon-city/);
+ assert.match(css,/\.blaster-field/);
+ assert.match(css,/\.defence-board/);
+ assert.match(css,/\.dungeon-map/);
  assert.doesNotMatch(games,/All subjects|Python|Hexadecimal/);
 });
 
@@ -428,16 +429,14 @@ test('wrong answers cannot exhaust attempts or lock practice questions',()=>{
 });
 
 
-test('arcade games are playable rather than quiz-only',()=>{
+test('arcade input and year-specific binary challenges are wired',()=>{
  const games=fs.readFileSync(path.join(root,'games.js'),'utf8');
- assert.match(games,/function tycoon\(\)/);
- assert.match(games,/function runner\(\)/);
- assert.match(games,/function tower\(\)/);
- assert.match(games,/function space\(\)/);
- assert.match(games,/function challengeAnswer\(i\)/);
- assert.match(games,/setInterval\(tick,50\)/);
+ assert.match(games,/addEventListener\('click'/);
  assert.match(games,/addEventListener\('keydown'/);
- assert.ok(games.includes("'buy:miner'"));
- assert.ok(games.includes("'tower:basic'"));
+ assert.match(games,/recordActivity\(5\)/);
+ assert.match(games,/persist\(\)/);
+ assert.match(games,/data-arcade="build:/);
+ assert.match(games,/data-arcade="plot:/);
+ assert.match(games,/data-arcade="shoot:/);
+ assert.match(games,/data-arcade="answer:/);
 });
-
