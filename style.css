@@ -496,3 +496,63 @@ body.dark-mode .search-control input[type=search]{background:transparent!importa
 .arcade-finish{padding:28px;text-align:center}
 @media(max-width:720px){.arcade-grid{grid-template-columns:1fr}.arcade-config,.tycoon-layout,.tower-wrap{grid-template-columns:1fr}.tower-shop{order:-1}.arcade-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.arcade-question-modal{padding:18px}}
 @media(max-width:430px){.arcade-choices{grid-template-columns:1fr}.arcade-topline{align-items:flex-start;flex-direction:column}.tower-board{gap:4px;padding:7px}.tower-cell{height:48px}}
+
+
+/* BYTE Arcade redesign: four distinct, responsive game layouts */
+.byte-arcade{display:grid;gap:18px;margin-top:22px}
+.arcade-config{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px}
+.arcade-config>div{display:grid;gap:7px}
+.arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.arcade-card{display:flex;flex-direction:column;gap:10px;padding:18px;min-height:260px}
+.arcade-card h2{font-size:20px;margin:0}
+.arcade-card p{font-size:13px;line-height:1.55;color:var(--muted);margin:0}
+.arcade-card .button{margin-top:auto;align-self:flex-start}
+.arcade-game-mark{display:grid;place-items:center;min-height:105px;border-radius:9px;background:linear-gradient(135deg,#153d53,#101a2b);color:#a2eaff;font:800 26px 'JetBrains Mono',monospace;letter-spacing:.12em}
+.mark-blaster{background:linear-gradient(135deg,#3d255d,#15172d);color:#e1c7ff}
+.mark-defence{background:linear-gradient(135deg,#174b3d,#10271f);color:#a8f5c8}
+.mark-dungeon{background:linear-gradient(135deg,#57401c,#211b12);color:#ffdf9a}
+.arcade-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font:700 11px 'DM Mono',monospace;letter-spacing:.08em;color:var(--muted)}
+.arcade-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.arcade-hud>div{min-width:0;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.arcade-hud strong{display:block;font:700 23px 'DM Mono',monospace;overflow-wrap:anywhere}
+.arcade-hud span{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+.arcade-message{min-height:20px;margin:10px 0;color:var(--muted);font-size:12px}
+.arcade-controls{display:flex;flex-wrap:wrap;gap:8px}
+.arcade-wide{width:100%;margin:6px 0}
+.tycoon-layout,.defence-layout,.dungeon-wrap{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:14px;align-items:start}
+.tycoon-main,.tycoon-shop,.defence-shop,.dungeon-info{padding:18px}
+.tycoon-main h2,.tycoon-shop h3,.defence-shop h3,.dungeon-info h3{margin:5px 0 10px;font-size:18px}
+.tycoon-main p,.tycoon-shop p,.defence-shop p,.dungeon-info p{font-size:12px;line-height:1.6;color:var(--muted)}
+.tycoon-city{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:18px}
+.tycoon-plot{min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px dashed var(--line);border-radius:8px;background:var(--glass);color:var(--ink);font-size:26px;cursor:pointer}
+.tycoon-plot small{font-size:10px;color:var(--muted);text-transform:capitalize}
+.tycoon-plot.built{border-style:solid;border-color:var(--accent);background:var(--soft)}
+.blaster-wrap{padding:14px;background:#0b1726;border-radius:10px}
+.blaster-question{padding:12px 14px;margin-bottom:10px;border:1px solid #35516c;border-radius:7px;background:#14283a;color:#e9f7ff;font-weight:700;line-height:1.5}
+.blaster-field{height:310px;position:relative;overflow:hidden;border:1px solid #36516a;border-radius:8px;background:linear-gradient(180deg,#142d43,#08121f)}
+.blaster-lanes{position:absolute;inset:0;background:linear-gradient(90deg,transparent 32.9%,#456071 33.2%,transparent 33.5%,transparent 66.1%,#456071 66.4%,transparent 66.7%)}
+#blasterShip{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:38px;height:38px;border:2px solid #a6edff;border-radius:8px;background:#087ca8;color:white;font-size:22px;box-shadow:0 0 18px #29c9ff}
+.blaster-target{position:absolute;transform:translateX(-50%);min-width:74px;min-height:38px;padding:6px;border:1px solid #ff9eab;border-radius:7px;background:#762d42;color:white;font:700 12px 'DM Mono',monospace;cursor:pointer}
+.blaster-shot{position:absolute;width:4px;height:14px;border-radius:4px;background:#8deaff;box-shadow:0 0 9px #8deaff;transform:translateX(-50%)}
+.blaster-wrap>p{color:#c5d5df;font-size:11px}
+.defence-board{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:12px;border-radius:9px;background:#17242a;min-height:255px;overflow:hidden}
+.defence-cell{height:54px;border:1px solid #496166;border-radius:6px;background:#263a3d;color:#b8f2dc;font-size:23px;cursor:pointer}
+.defence-cell.has-tower{border:2px solid #83d9b6;background:#205b48}
+#defenceEnemies{position:absolute;inset:12px;pointer-events:none}
+.defence-enemy{position:absolute;transform:translateX(-50%);color:#ff947f;font-size:20px}
+.dungeon-wrap{grid-template-columns:minmax(0,1fr) 230px}
+.dungeon-map{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;padding:12px;border-radius:9px;background:#101b2a}
+.dungeon-tile{display:grid;place-items:center;aspect-ratio:1;border-radius:4px;background:#263849;color:#d9e9f4;font-size:clamp(11px,2vw,20px);font-weight:800}
+.dungeon-tile.wall{background:#090f18}
+.dungeon-tile.exit{background:#285e4c;color:#baffd9}
+.dungeon-tile.door{background:#795622;color:#ffe19b}
+.dungeon-tile.enemy{background:#6b2b3b;color:#ffd0d7}
+.arcade-question-modal{width:min(600px,100%);margin:18px auto;padding:22px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+.arcade-question-modal h2{font-size:19px;line-height:1.5;margin:0 0 16px}
+.arcade-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.arcade-answer{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--glass);color:var(--ink);text-align:left;white-space:normal;cursor:pointer}
+.arcade-answer b{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:5px;background:var(--soft)}
+.arcade-answer:disabled{opacity:.4;cursor:not-allowed}
+.arcade-finish{padding:28px;text-align:center}
+@media(max-width:720px){.arcade-grid{grid-template-columns:1fr}.tycoon-layout,.defence-layout,.dungeon-wrap{grid-template-columns:1fr}.arcade-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.dungeon-info{order:-1}}
+@media(max-width:460px){.arcade-config{grid-template-columns:1fr}.arcade-choices{grid-template-columns:1fr}.arcade-topline{align-items:flex-start;flex-direction:column}.defence-board{gap:4px;padding:7px}.defence-cell{height:44px}.dungeon-map{gap:2px;padding:7px}}
