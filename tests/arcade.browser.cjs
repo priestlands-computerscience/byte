@@ -8,7 +8,7 @@ const path = require('node:path');
   const page=await browser.newPage({viewport:{width:1366,height:900}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8765/#games');await page.locator('[data-start="factory"]').click();
-  await page.locator('[data-produce]').click();await page.locator('[data-up="0"]').click();await page.locator('[data-deliver]').click();
+  await page.locator('[data-up="0"]').click();for(let i=0;i<7;i++)await page.locator('[data-produce]').click();await page.locator('[data-deliver]').click();
   await page.locator('[data-home]').click();await page.locator('[data-start="farm"]').click();
   await page.locator('[data-plant="0"]').click();await page.locator('[data-day]').click();await page.locator('[data-day]').click();await page.locator('[data-day]').click();await page.locator('[data-harvest="0"]').click();
   await page.locator('[data-home]').click();await page.locator('[data-start="defence"]').click();
