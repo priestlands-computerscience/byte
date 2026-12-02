@@ -55,7 +55,6 @@
   if(mode==='tower')Object.assign(game,{coins:220,hp:10,towers:[],enemies:[],wave:1,ticks:0,upgrades:0,selected:false});
   if(mode==='space')Object.assign(game,{x:360,y:280,shots:[],enemies:[],ticks:0,lives:3,keys:{},fire:0});
   render();
-  if(mode==='tycoon')return;
   loop=setInterval(tick,50);
  }
  function hud(){
@@ -172,12 +171,12 @@
   }
   if(a.startsWith('lane:')&&g.mode==='runner'){g.lane=Math.max(0,Math.min(2,g.lane+Number(a.split(':')[1])));draw();return}
   if(a==='jump'&&g.mode==='runner'){g.shield=1;return}
+  if(a==='tower:upgrade'&&g.mode==='tower'){if(g.coins>=90){g.coins-=90;g.towers.forEach(t=>t.level++);g.upgrades++}draw();return}
   if(a.startsWith('tower:')&&g.mode==='tower'){g.selected=a.split(':')[1];return}
   if(a.startsWith('cell:')&&g.mode==='tower'){
    const cell=Number(a.split(':')[1]),type=g.selected||'basic';if(g.towers.some(t=>t.cell===cell))return;
    const cost=type==='firewall'?120:70;if(g.coins<cost)return;g.coins-=cost;g.towers.push({cell,type,level:1});g.selected=false;draw();return;
   }
-  if(a==='tower:upgrade'&&g.mode==='tower'){if(g.coins>=90){g.coins-=90;g.towers.forEach(t=>t.level++);g.upgrades++}draw();return}
   if(a==='wave'&&g.mode==='tower'){g.wave++;g.ticks=0;return}
   if(a.startsWith('move:')&&g.mode==='space'){g.x=Math.max(20,Math.min(700,g.x+Number(a.split(':')[1])*35));drawSpace();return}
   if(a==='fire'&&g.mode==='space'){g.shots.push({x:g.x,y:g.y-15});drawSpace();return}
