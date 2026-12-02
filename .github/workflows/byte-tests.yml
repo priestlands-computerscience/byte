@@ -27,3 +27,9 @@ jobs:
         run: node question-bank-audit.cjs
       - name: Run smoke tests
         run: node --test tests/smoke.test.cjs
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify real browser gameplay
+        run: node tests/arcade.browser.cjs
