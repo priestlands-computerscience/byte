@@ -8,10 +8,10 @@ All four BYTE games use the existing question bank and exact selected year group
 
 ## Four different game loops
 
-- **BYTE City Tycoon**: clear wilderness with questions, select a plot, purchase different building types, answer again to upgrade buildings, grow passive income, expand the available plots and reinvest in city upgrades. Three-answer city contracts and random town events add goals and surprise rewards. Correct answers award credits and can improve the selected building.
-- **Packet Panic**: select one of three network lanes, launch a wave of incoming packets, then answer questions to intercept packets. Empty-lane answers cost network integrity; streaks and upgrades improve score and resilience.
-- **Dungeon of Logic**: clear a sequence of bug, treasure and boss rooms. Correct answers resolve encounters; rooms award coins, while enemies reduce health. Spend coins on armour, a blade, a lucky charm or map fragments, and use medkits to recover.
-- **Circuit Crafter**: earn energy from correct answers, choose input, AND, OR and output components, then place them on the motherboard grid. The final circuit must connect the four components in the correct order using adjacent slots.
+- **BYTE City Tycoon**: clear wilderness with questions, select a plot, purchase different building types, answer again to upgrade buildings, grow passive income, and keep expanding the city. Road-network upgrades continuously add more plots, with no final plot or building limit. Three-answer city contracts and random town events add repeatable goals and surprise rewards.
+- **Packet Panic**: select one of three network lanes, launch a wave of incoming packets, then answer questions to intercept packets. Clearing all three automatically starts the next wave, with rising difficulty and no final wave. Empty-lane answers cost network integrity; upgrades improve score and resilience.
+- **Dungeon of Logic**: clear repeating sequences of bug, treasure and boss rooms. Completing the exit generates the next floor indefinitely. Rooms award coins, while enemies reduce health. Spend coins on armour, a blade, a lucky charm or map fragments, and use medkits or emergency respawns to keep exploring.
+- **Circuit Crafter**: earn energy from correct answers, choose input, AND, OR and output components, then place them on the motherboard grid. Completing a valid circuit pays out and resets the board for another randomly arranged build cycle, with no circuit-count limit.
 
 Wrong answers do not reveal the answer. They reset the streak and show the question's explanation as a hint, allowing another attempt.
 
@@ -27,4 +27,4 @@ The arcade uses the existing BYTE surface, typography and button tokens, with re
 - `tests/arcade.browser.cjs` exercises city building, packet interception, dungeon encounters, circuit assembly and returning to the game list in Chromium.
 - GitHub Actions runs JavaScript syntax checks, the question-bank audit, Node smoke tests and the Playwright browser test on pull requests.
 
-A browser run has not yet been reported as passing in this change. Review the pull-request checks before merging, and test the layout on a phone or tablet as well as desktop.
+The browser test also checks that Packet Panic automatically starts wave 2 and Dungeon of Logic advances to floor 2. Run the full GitHub Actions workflow and test the layout on a phone or tablet as well as desktop.
