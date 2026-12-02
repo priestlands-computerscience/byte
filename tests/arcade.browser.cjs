@@ -15,6 +15,7 @@ const path = require('node:path');
     page.on('console',message=>{if(message.type()==='error')errors.push(message.text())});
     const base='http://127.0.0.1:8765/';
     async function start(id,year=10){
+      await page.goto(base+'#home');
       await page.goto(base+'#games');
       await page.locator('#arcadeYear').selectOption(String(year));
       await page.locator('[data-arcade="start:'+id+'"]').click();
