@@ -191,15 +191,15 @@ function updateOverflowFrame(dt){
 function initCarry(){
   const c=makeChallenge(game.year,'binary',game.random);
   game.a=c.a;game.b=c.b;game.width=game.year===7?4:8;game.max=(2**game.width)-1;
-  game.column=game.width-1;game.carryIn=0;game.sumBits=Array(game.width).fill(null);game.carryBits=Array(game.width).fill(null);game.heat=0;game.orders=0;game.missedOrders=0;game.deadline=35;game.orderTarget=game.a+game.b;game.orderMax=game.max;
+  game.column=0;game.carryIn=0;game.sumBits=Array(game.width).fill(null);game.carryBits=Array(game.width).fill(null);game.heat=0;game.orders=0;game.missedOrders=0;game.deadline=35;game.orderTarget=game.a+game.b;game.orderMax=game.max;
 }
 function carryHtml(){
-  const cols=Array.from({length:game.width},(_,i)=>{const col=game.width-1-i;return '<div class="adder-column '+(col===game.column?'active':'')+'"><small>'+2**i+'</small><b>'+((game.a>>i)&1)+' + '+((game.b>>i)&1)+'</b><span>Carry in: '+(col===game.width-1?0:game.carryBits[col+1]??'?')+'</span><button type="button" data-arcade="csum:'+col+'" class="adder-choice '+(game.sumBits[col]===null?'':'chosen')+'">SUM '+(game.sumBits[col]??'—')+'</button><button type="button" data-arcade="ccarry:'+col+'" class="adder-choice '+(game.carryBits[col]===null?'':'chosen')+'">CARRY '+(game.carryBits[col]??'—')+'</button></div>'}).join('');
+  const cols=Array.from({length:game.width},(_,i)=>{const col=game.width-1-i;return '<div class="adder-column '+(col===game.column?'active':'')+'"><small>'+2**col+'</small><b>'+((game.a>>col)&1)+' + '+((game.b>>col)&1)+'</b><span>Carry in: '+(col===0?0:game.carryBits[col-1]??'?')+'</span><button type="button" data-arcade="csum:'+col+'" class="adder-choice '+(game.sumBits[col]===null?'':'chosen')+'">SUM '+(game.sumBits[col]??'—')+'</button><button type="button" data-arcade="ccarry:'+col+'" class="adder-choice '+(game.carryBits[col]===null?'':'chosen')+'">CARRY '+(game.carryBits[col]??'—')+'</button></div>'}).join('');
   return '<div class="carry-panel panel"><div class="carry-order"><div><span class="eyebrow">ACTIVE ORDER</span><h2>'+binary(game.a,game.width)+' + '+binary(game.b,game.width)+'</h2><p>Complete the adder from the least significant bit on the right.</p></div><div class="carry-deadline"><b>'+Math.ceil(game.deadline)+'</b><small>seconds</small></div></div><div class="adder-columns">'+cols+'</div><div class="carry-summary"><span>Current carry-in: '+game.carryIn+'</span><span>Heat: '+Math.round(game.heat)+'%</span><span>Result: '+game.sumBits.map(v=>v??'·').reverse().join('')+'</span></div><div class="carry-controls">'+button('Commit column','ccommit','button primary')+' '+button('Reset working','creset')+'</div><p class="muted">Choose SUM and CARRY for the highlighted column. For 0+0, choose sum 0 carry 0. For 1+1, choose sum 0 carry 1.</p></div>';
 }
 function renderCarry(){if($('#arcadeStage'))$('#arcadeStage').innerHTML=carryHtml()}
 function carryExpected(col){
-  const cin=col===game.width-1?0:game.carryBits[col+1];
+  const cin=col===0?0:game.carryBits[col-1];
   return ((game.a>>col)&1)+((game.b>>col)&1)+(cin||0);
 }
 function commitCarry(){
@@ -209,20 +209,20 @@ function commitCarry(){
   if(game.sumBits[col]!==sum||game.carryBits[col]!==carry){
     game.heat=Math.min(100,game.heat+18);game.wrong++;game.combo=0;game.sumBits[col]=null;game.carryBits[col]=null;message('Spark! '+((game.a>>col)&1)+' + '+((game.b>>col)&1)+' + '+(col===game.width-1?0:game.carryBits[col+1]||0)+' gives SUM '+sum+', CARRY '+carry+'. Try this column again.');renderCarry();return;
   }
-  game.score+=20+game.combo*3;game.combo++;game.correct++;game.column--;
+  game.score+=20+game.combo*3;game.combo++;game.correct++;game.column++;
   recordCorrect();
-  if(game.column<0){
+  if(game.column>=game.width){
     const result=game.sumBits.reduce((n,v,i)=>n+(v||0)*2**i,0);
-    if(result!==game.orderTarget){message('Adder validation failed. Reset this order.');game.column=game.width-1;game.sumBits.fill(null);game.carryBits.fill(null);renderCarry();return}
+    if(result!==game.orderTarget){message('Adder validation failed. Reset this order.');game.column=0;game.sumBits.fill(null);game.carryBits.fill(null);renderCarry();return}
     game.score+=100;game.orders++;game.deadline=35;game.heat=Math.max(0,game.heat-20);
     if(game.orders>=5){finish(true);return}
-    const c=makeChallenge(game.year,'binary',game.random);game.a=c.a;game.b=c.b;game.orderTarget=game.a+game.b;game.column=game.width-1;game.sumBits=Array(game.width).fill(null);game.carryBits=Array(game.width).fill(null);game.carryIn=0;message('Order dispatched. New order on the belt!');
+    const c=makeChallenge(game.year,'binary',game.random);game.a=c.a;game.b=c.b;game.orderTarget=game.a+game.b;game.column=0;game.sumBits=Array(game.width).fill(null);game.carryBits=Array(game.width).fill(null);game.carryIn=0;message('Order dispatched. New order on the belt!');
   }else message('Column correct. Carry ripple moves left.');
   renderCarry();drawHud();
 }
 function updateCarry(dt){
   game.deadline-=dt*(game.heat>=100?2:1);game.heat=Math.max(0,game.heat-dt*1.4);
-  if(game.deadline<=0){game.wrong++;game.missedOrders++;game.combo=0;if(game.missedOrders>=3){finish(false);return}game.deadline=35;const next=makeChallenge(game.year,'binary',game.random);game.a=next.a;game.b=next.b;game.orderTarget=game.a+game.b;game.column=game.width-1;game.sumBits.fill(null);game.carryBits.fill(null);message('Order expired. New order loaded.')}
+  if(game.deadline<=0){game.wrong++;game.missedOrders++;game.combo=0;if(game.missedOrders>=3){finish(false);return}game.deadline=35;const next=makeChallenge(game.year,'binary',game.random);game.a=next.a;game.b=next.b;game.orderTarget=game.a+game.b;game.column=0;game.sumBits.fill(null);game.carryBits.fill(null);message('Order expired. New order loaded.')}
   const d=$('.carry-deadline b');if(d)d.textContent=Math.ceil(game.deadline);
   const h=$('.carry-summary');if(h)h.children[1].textContent='Heat: '+Math.round(game.heat)+'%';
 }
@@ -338,8 +338,8 @@ function keydown(e){
     if(k==='arrowright'||k==='d'){e.preventDefault();game.lane=clamp(game.lane+1,0,4);renderOverflowLive()}
   }
   if(game.id==='blaster'){
-    if(k==='arrowleft'||k==='a'){e.preventDefault();game.column=clamp(game.column-1,0,game.width-1);renderCarry()}
-    if(k==='arrowright'||k==='d'){e.preventDefault();game.column=clamp(game.column+1,0,game.width-1);renderCarry()}
+    if(k==='arrowleft'||k==='a'){e.preventDefault();game.column=clamp(game.column+1,0,game.width-1);renderCarry()}
+    if(k==='arrowright'||k==='d'){e.preventDefault();game.column=clamp(game.column-1,0,game.width-1);renderCarry()}
     if(k==='s'){e.preventDefault();act('csum:'+game.column)}
     if(k==='c'){e.preventDefault();act('ccarry:'+game.column)}
     if(k==='enter'||k===' '){e.preventDefault();commitCarry()}
