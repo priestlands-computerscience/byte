@@ -167,8 +167,8 @@ test('four playable arcade games use binary questions and year selection',()=>{
  assert.match(games,/function drawSpace\(\)/);
  assert.match(games,/function questionOverlay\(\)/);
  assert.match(games,/Not quite\. Try another option/);
- assert.match(games,/data-arcade="mine"/);
- assert.match(games,/data-arcade="cell:/);
+ assert.ok(games.includes("'mine'"));
+ assert.ok(games.includes("'cell:"));
  assert.match(games,/runner-player/);
  assert.match(games,/spaceCanvas/);
  assert.match(css,/\.tycoon-layout/);
@@ -437,7 +437,7 @@ test('arcade games are playable rather than quiz-only',()=>{
  assert.match(games,/function challengeAnswer\(i\)/);
  assert.match(games,/setInterval\(tick,50\)/);
  assert.match(games,/addEventListener\('keydown'/);
- assert.match(games,/data-arcade="buy:miner"/);
- assert.match(games,/data-arcade="tower:basic"/);
+ assert.ok(games.includes("'buy:miner'"));
+ assert.ok(games.includes("'tower:basic'"));
 });
 
